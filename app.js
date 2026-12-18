@@ -88,12 +88,12 @@ function gearCheck(field, label) {
   return row;
 }
 
-function gearTracker(name, { title = "Track gear", tip = "", stage = "" } = {}) {
+function gearTracker(name, { title, tip = "", stage = "" } = {}) {
   const plan = gearJournal.plans.get(name);
   const details = element("details", "gear-tracker");
   details.dataset.gear = name;
   const summary = element("summary");
-  const label = element("span", "gear-label", title);
+  const label = element("span", "gear-label", title ?? (plan.hunt ? "Acquisition checklist" : "Crafting checklist"));
   if (stage) label.append(element("small", "tracked-stage", stage));
   summary.append(label, element("span", "gear-status"));
   const body = element("div", "gear-checks");
@@ -151,7 +151,7 @@ function renderPrepRoute(boss) {
   fillDescriptions(byId("prep-materials"), route.materials);
 }
 
-function accessoryCheck(name, text) {
+function accessoryCheck(name, text, stage = "") {
   const label = element("label", "accessory-check");
   const input = element("input");
   input.type = "checkbox";
@@ -159,25 +159,35 @@ function accessoryCheck(name, text) {
   input.setAttribute("aria-label", "Track " + name + " on prep card");
   input.checked = gearJournal.has(gearJournal.plans.get(name), "tracked");
   input.addEventListener("change", () => setAccessoryTracking(name, input.checked));
-  label.append(input, text);
+  const caption = element("span", "", text);
+  if (stage) caption.append(element("small", "tracked-stage", stage));
+  label.append(input, caption);
   return label;
 }
 
 function renderAccessoryChoices() {
-  const stage = accessoryStage ?? bosses[progress.count - 1]?.id ?? "start";
+  const unfinished = gearJournal.unfinishedBossAccessories(progress.count);
+  const stage = accessoryStage ?? (progress.count ? "unfinished" : "start");
+  byId("unfinished-count").textContent = progress.count ? unfinished.length + " unfinished from defeated bosses" : "";
   byId("accessory-stage").value = stage;
   const choices = byId("accessory-choices");
-  if (choices.dataset.stage === stage) return;
-  choices.dataset.stage = stage;
-  const rows = accessoryCrafts.filter(([after]) => (after ?? "start") === stage);
-  choices.replaceChildren(...rows.map(([, name]) => accessoryCheck(name, name)));
+  const rows = stage === "unfinished" ? unfinished : accessoryCrafts.filter(([after]) => (after ?? "start") === stage);
+  const contents = [stage, ...rows.map(([, name]) => name)].join("|");
+  if (choices.dataset.contents === contents) return;
+  choices.dataset.contents = contents;
+  const focused = document.activeElement?.dataset.trackAccessory;
+  const restoreFocus = choices.contains(document.activeElement);
+  choices.replaceChildren(...rows.map(([after, name]) => accessoryCheck(name, name,
+    stage === "unfinished" ? "After " + bosses[ids.indexOf(after)].name : "")));
+  if (!rows.length) choices.append(element("p", "field-note", "No unfinished crafts from defeated bosses."));
+  if (restoreFocus) ([...choices.querySelectorAll("input")].find(input => input.dataset.trackAccessory === focused) || byId("accessory-stage")).focus();
 }
 
 function renderTrackedAccessories() {
   const list = byId("prep-accessory");
   const existing = new Map();
   for (const row of [...list.children]) {
-    const plan = gearJournal.plans.get(row.dataset.gear);
+    const plan = gearJournal.plans.get(row.dataset.accessory);
     if (gearJournal.has(plan, "tracked")) {
       existing.set(plan.name, row);
     } else {
@@ -189,15 +199,16 @@ function renderTrackedAccessories() {
   for (const [index, [after, name, tip]] of tracked.entries()) {
     let row = existing.get(name);
     if (row) {
-      updateGearTracker(row);
+      updateGearTracker(row.querySelector(".gear-tracker"));
     } else {
       const stage = after ? "After " + bosses[ids.indexOf(after)].name : "Starting gear";
-      row = gearTracker(name, { title: name, tip, stage });
-      const remove = element("button", "untrack-accessory", "Remove from prep card");
+      row = element("div", "tracked-item");
+      row.dataset.accessory = name;
+      const remove = element("button", "untrack-accessory", "Remove");
       remove.type = "button";
       remove.setAttribute("aria-label", "Remove " + name + " from prep card");
       remove.addEventListener("click", () => setAccessoryTracking(name, false));
-      row.querySelector(".gear-checks").append(remove);
+      row.append(gearTracker(name, { title: name, tip, stage }), remove);
     }
     if (list.children[index] !== row) list.insertBefore(row, list.children[index] || null);
   }
@@ -205,16 +216,25 @@ function renderTrackedAccessories() {
 }
 
 function refreshAccessorySelections() {
+  byId("auto-remove-owned").checked = gearJournal.autoRemoveOwned;
   for (const input of document.querySelectorAll("input[data-track-accessory]")) {
     input.checked = gearJournal.has(gearJournal.plans.get(input.dataset.trackAccessory), "tracked");
   }
-  if (!byId("journey-view").hidden) renderTrackedAccessories();
+  if (!byId("journey-view").hidden) {
+    renderAccessoryChoices();
+    renderTrackedAccessories();
+  }
 }
 
 function setAccessoryTracking(name, checked) {
   const saved = gearJournal.set(gearJournal.plans.get(name), "tracked", checked, progress.count);
   if (saved === false) byId("notice").textContent = "Accessory selections are saved for this visit only.";
   refreshAccessorySelections();
+}
+
+function refreshOwnership() {
+  refreshAccessorySelections();
+  if (selectedBoss && byId("accessory-scope").value === "past") renderAccessories();
 }
 
 function renderNextBoss() {
@@ -228,7 +248,6 @@ function renderNextBoss() {
   byId("prep-act").textContent = boss ? "Before the next boss · Act " + boss.act : "Journey complete";
   link.href = boss ? bossUrl(boss) : "#boss-grid";
   link.textContent = boss ? "Open boss guide →" : "Review defeated bosses ↓";
-  renderAccessoryChoices();
   refreshAccessorySelections();
   if (!boss) return;
   if (body.dataset.boss !== boss.id) body.querySelector(".prep-materials").open = false;
@@ -241,15 +260,36 @@ function renderNextBoss() {
 
 function renderAccessories() {
   const actIndex = ids.indexOf(selectedBoss.id);
-  const all = byId("accessory-scope").value === "all";
-  const rows = accessoryCrafts.filter(([after]) => all ? ids.indexOf(after) <= actIndex : after === selectedBoss.id);
-  byId("accessory-list").replaceChildren(...rows.map(([after, name, reason]) => {
+  const scope = byId("accessory-scope").value;
+  const rows = scope === "past" ? gearJournal.unfinishedBossAccessories(Math.min(actIndex, progress.count)) :
+    accessoryCrafts.filter(([after]) => scope === "all" ? ids.indexOf(after) <= actIndex : after === selectedBoss.id);
+  const list = byId("accessory-list");
+  const restoreFocus = list.contains(document.activeElement);
+  const focusedField = document.activeElement?.dataset.field;
+  const focusedItem = document.activeElement?.closest("li")?.dataset.accessory;
+  const open = new Set([...list.querySelectorAll("details[open]")].map(details => details.dataset.gear));
+  list.replaceChildren(...rows.map(([after, name, reason], index) => {
     const item = element("li");
-    item.append(element("strong", "", name));
-    if (all) item.append(element("small", "craft-stage", after ? "Act " + bosses[ids.indexOf(after)].act : "Starting gear"));
-    item.append(element("p", "", reason), accessoryCheck(name, "Track on prep card"), gearTracker(name, { title: "Crafting checklist" }));
+    item.dataset.accessory = name;
+    const head = element("div", "craft-head");
+    const title = element("h3");
+    title.append(element("span", "craft-rank", (index + 1) + "."), name);
+    const toggle = accessoryCheck(name, "Track on prep card");
+    toggle.classList.add("track-toggle");
+    head.append(title, toggle);
+    item.append(head);
+    if (scope !== "act") item.append(element("small", "craft-stage", after ? "After " + bosses[ids.indexOf(after)].name : "Starting gear"));
+    const checklist = gearTracker(name, { title: "Crafting checklist" });
+    checklist.open = open.has(name);
+    item.append(element("p", "", reason), checklist);
     return item;
   }));
+  byId("craft-empty").hidden = rows.length > 0;
+  if (restoreFocus) {
+    const row = [...list.children].find(item => item.dataset.accessory === focusedItem);
+    const inputs = row ? [...row.querySelectorAll("input")] : [];
+    (inputs.find(input => input.dataset.field === focusedField) || byId("accessory-scope")).focus();
+  }
 }
 
 function servantFoci(foci) {
@@ -367,6 +407,7 @@ function renderProgress() {
   });
   if (!byId("mods-view").hidden) renderModPages();
   if (!selectedBoss) return;
+  if (byId("accessory-scope").value === "past") renderAccessories();
   refreshGearChecks();
   const index = ids.indexOf(selectedBoss.id);
   const ruleLabel = byId("mod-rules").value === "classic" ? "Classic Locks" : "Standard rules";
@@ -419,13 +460,21 @@ function showSummonPicker(boss) {
   renderSummonRoute(boss, chosenRoute(boss, routes));
 }
 
-function showBoss(boss) {
+function showBoss(boss, accessoryView) {
   const index = ids.indexOf(boss.id);
   byId("entry-stamp").replaceChildren(stamp(boss));
   byId("entry-act").textContent = "Act " + boss.act + " · " + boss.tier;
   byId("entry-name").textContent = boss.name;
   byId("entry-subtitle").textContent = boss.title || "";
   byId("entry-subtitle").hidden = !boss.title;
+  const url = bossUrl(boss);
+  byId("boss-guide-link").href = url;
+  byId("boss-accessories-link").href = url + "/accessories";
+  byId("boss-guide-link").setAttribute("aria-current", accessoryView ? "false" : "page");
+  byId("boss-accessories-link").setAttribute("aria-current", accessoryView ? "page" : "false");
+  if (!accessoryView || byId("boss-accessories-panel").hidden) byId("accessory-scope").value = "act";
+  byId("boss-guide-panel").hidden = accessoryView;
+  byId("boss-accessories-panel").hidden = !accessoryView;
   byId("summon-name").textContent = boss.summon;
   showSummonPicker(boss);
   byId("unlocks").textContent = boss.unlock;
@@ -445,7 +494,6 @@ function showBoss(boss) {
   byId("gear-upgrades").hidden = !upgrades.length;
   byId("gear-upgrades").open = false;
   byId("upgrade-trackers").replaceChildren(...upgrades.map(({ name }) => gearTracker(name, { title: name })));
-  byId("accessory-scope").value = "act";
   renderAccessories();
   renderBossMods(boss);
   const next = bosses[index + 1];
@@ -453,14 +501,17 @@ function showBoss(boss) {
   const back = byId("prev-boss");
   back.hidden = !previous;
   back.textContent = previous ? "← Previous · " + previous.name : "";
-  back.href = previous ? bossUrl(previous) : "#journey";
+  const section = accessoryView ? "/accessories" : "";
+  back.href = previous ? bossUrl(previous) + section : "#journey";
   byId("next-boss").textContent = next ? "Scout " + next.name + " →" : "Back to all bosses →";
-  byId("next-boss").href = next ? bossUrl(next) : "#journey";
+  byId("next-boss").href = next ? bossUrl(next) + section : "#journey";
 }
 
 function showPage(moveFocus = false) {
   const handbook = location.hash === "#handbook";
-  selectedBoss = bosses.find(boss => bossUrl(boss) === location.hash);
+  const bossRoute = /^#boss\/([\w-]+)(\/accessories)?$/.exec(location.hash);
+  selectedBoss = bosses.find(boss => boss.id === bossRoute?.[1]);
+  const accessoryView = Boolean(selectedBoss && bossRoute[2]);
   selectedMod = modGuides.find(mod => location.hash === "#mod/" + mod.id);
   const mods = Boolean(selectedMod) || location.hash === "#mods";
   const overview = !handbook && !selectedBoss && !mods;
@@ -472,8 +523,9 @@ function showPage(moveFocus = false) {
   byId("nav-mods").setAttribute("aria-current", mods ? "page" : "false");
   byId("nav-journey").setAttribute("aria-current", overview || selectedBoss ? "page" : "false");
   byId("nav-handbook").setAttribute("aria-current", handbook ? "page" : "false");
-  if (selectedBoss) showBoss(selectedBoss);
-  document.title = (selectedBoss?.name || selectedMod?.name || (mods ? "Mod guides" : handbook ? "Class handbook" : "Boss journal")) + " · Linggango Field Guide";
+  if (selectedBoss) showBoss(selectedBoss, accessoryView);
+  document.title = (selectedBoss?.name || selectedMod?.name || (mods ? "Mod guides" : handbook ? "Class handbook" : "Boss journal"))
+    + (accessoryView ? " · Accessories" : "") + " · Linggango Field Guide";
   byId("notice").textContent = storageAvailable ? "" : "Progress is available for this visit only.";
   renderProgress();
   if (moveFocus && location.hash !== "#boss-grid") {
@@ -499,11 +551,15 @@ window.addEventListener("hashchange", () => showPage(true));
 window.addEventListener("storage", event => {
   if (event.key === null || event.key.startsWith(gearKeyPrefix)) {
     gearJournal.invalidate(event.key);
-    if (event.key === null || event.key.endsWith("/tracked")) {
+    if (event.key === null || event.key === autoRemoveOwnedKey || event.key.endsWith("/tracked")) {
       refreshAccessorySelections();
       if (event.key !== null) return;
     }
-    if (event.key !== null) { refreshGearChecks(); return; }
+    if (event.key !== null) {
+      if (event.key.endsWith("/owned")) refreshOwnership();
+      refreshGearChecks();
+      return;
+    }
   }
   if (event.key === null) {
     routeChoices.clear();
@@ -532,7 +588,13 @@ byId("main").addEventListener("change", event => {
   const plan = gearJournal.plans.get(details.dataset.gear);
   const saved = gearJournal.set(plan, input.dataset.field, input.checked, progress.count);
   if (saved === false) byId("notice").textContent = "Gear checks are saved for this visit only.";
+  if (plan.accessory && input.dataset.field === "owned") refreshOwnership();
   refreshGearChecks();
+});
+byId("auto-remove-owned").addEventListener("change", event => {
+  if (!gearJournal.setAutoRemoveOwned(event.target.checked)) {
+    byId("notice").textContent = "This preference is saved for this visit only.";
+  }
 });
 byId("summon-route").addEventListener("change", event => {
   if (!selectedBoss) return;

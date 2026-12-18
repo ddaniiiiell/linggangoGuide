@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f4ec">
   <title>Boss journal · Linggango Field Guide</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=accessory-journal-2">
   <script src="theme.js"></script>
   <script defer src="guide-data.js"></script>
   <script defer src="bosses.js"></script>
   <script defer src="summon-routes.js"></script>
   <script defer src="accessories.js"></script>
   <script defer src="gear-plans.js"></script>
-  <script defer src="gear-tracker.js"></script>
+  <script defer src="gear-tracker.js?v=accessory-journal-2"></script>
   <script defer src="mod-guides.js"></script>
   <script defer src="progress.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=accessory-journal-2"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to guide</a>
@@ -52,14 +52,16 @@
           <p class="prep-reward"><strong>After victory</strong> <span id="prep-unlock"></span></p>
         </div>
         <section class="tracked-accessories" aria-labelledby="tracked-heading">
-          <h3 id="tracked-heading">Tracked accessories</h3>
-          <details id="accessory-picker">
-            <summary>Choose accessories</summary>
-            <label class="field-select">Unlock stage <select id="accessory-stage"></select></label>
-            <div id="accessory-choices"></div>
-          </details>
+          <div class="tracked-head"><h3 id="tracked-heading">Tracked accessories</h3>
+            <label class="accessory-check"><input type="checkbox" id="auto-remove-owned"> Remove when marked owned</label>
+          </div>
           <p id="tracked-empty" class="field-note">Choose accessories to keep their crafting checklists here.</p>
           <div id="prep-accessory"></div>
+          <details id="accessory-picker">
+            <summary>Choose accessories <span id="unfinished-count"></span></summary>
+            <label class="field-select">Show <select id="accessory-stage"><option value="unfinished">Unfinished from defeated bosses</option></select></label>
+            <div id="accessory-choices"></div>
+          </details>
         </section>
       </section>
       <div class="journal-heading"><div><p class="eyebrow russet">The Path</p><h2 id="journey-title">Boss encounters</h2></div>
@@ -72,19 +74,26 @@
       <a href="#journey" class="back-link">← All bosses</a>
       <header class="entry-head"><div id="entry-stamp"></div><div><p id="entry-act" class="eyebrow russet"></p>
         <h1 id="entry-name" tabindex="-1"></h1><p id="entry-subtitle"></p></div></header>
-      <div class="entry-layout">
-        <section class="entry-card materials"><p class="eyebrow">Summoning materials</p><h2 id="summon-name"></h2>
-          <label id="route-field" class="field-select" hidden>Summon route
-            <select id="summon-route" aria-controls="summon-note materials soul-comparison"></select>
-          </label>
-          <p id="summon-note"></p><dl id="materials"></dl>
-          <details id="soul-comparison" class="comparison" hidden>
-            <summary>Compare eligible soul bosses</summary>
-            <p id="soul-baseline"></p><dl id="soul-options"></dl>
-            <p class="comparison-note">These picks assume a solo Puppeteer with gear from the previous act. Land a whip hit yourself for soul credit. Boss traits and your loadout can change the easiest fight.</p>
-          </details>
-        </section>
-        <div class="entry-side">
+      <div class="boss-sections" role="navigation" aria-label="Sections of this boss entry">
+        <a id="boss-guide-link" href="#boss/iron-colossus">Boss guide</a>
+        <a id="boss-accessories-link" href="#boss/iron-colossus/accessories">Track accessories</a>
+      </div>
+      <div id="boss-guide-panel">
+        <div class="entry-layout">
+          <section class="entry-card materials"><p class="eyebrow">Summoning materials</p><h2 id="summon-name"></h2>
+            <label id="route-field" class="field-select" hidden>Summon route
+              <select id="summon-route" aria-controls="summon-note materials soul-comparison"></select>
+            </label>
+            <p id="summon-note"></p><dl id="materials"></dl>
+            <details id="soul-comparison" class="comparison" hidden>
+              <summary>Compare eligible soul bosses</summary>
+              <p id="soul-baseline"></p><dl id="soul-options"></dl>
+              <p class="comparison-note">These picks assume a solo Puppeteer with gear from the previous act. Land a whip hit yourself for soul credit. Boss traits and your loadout can change the easiest fight.</p>
+            </details>
+          </section>
+          <section class="entry-card"><h2>Gear to bring</h2><ul id="gear"></ul></section>
+        </div>
+        <div class="entry-layout after-fight">
           <section class="entry-card unlocks"><h2>Puppeteer unlocks</h2><p id="unlocks"></p>
             <p id="staff-verdict"></p>
             <details id="staff-comparison" class="comparison" hidden>
@@ -95,21 +104,21 @@
             <p id="class-growth"></p>
             <details id="gear-upgrades" class="comparison" hidden><summary>Track equipment unlocked here</summary><div id="upgrade-trackers"></div></details>
           </section>
-          <section class="entry-card"><h2>Gear to bring</h2><ul id="gear"></ul></section>
+          <section class="entry-card"><h2>Mod unlocks</h2>
+            <p class="field-note" id="boss-mod-status"></p>
+            <div id="boss-mods"></div>
+            <a class="guide-link" href="#mods">Browse mod progression →</a>
+          </section>
         </div>
       </div>
-      <div class="entry-layout after-fight">
-        <section class="entry-card"><h2>Accessories to craft</h2>
-          <p class="field-note">Ranked for solo Puppeteer play after this fight. Select any accessories you want on your prep card, even while scouting ahead.</p>
-          <label class="field-select">Show <select id="accessory-scope"><option value="act">This act’s crafts</option><option value="all">All crafts through this act</option></select></label>
-          <ol id="accessory-list" class="craft-list"></ol>
-        </section>
-        <section class="entry-card"><h2>Mod unlocks</h2>
-          <p class="field-note" id="boss-mod-status"></p>
-          <div id="boss-mods"></div>
-          <a class="guide-link" href="#mods">Browse mod progression →</a>
-        </section>
-      </div>
+      <section id="boss-accessories-panel" aria-labelledby="accessories-title" hidden>
+        <header class="craft-toolbar"><div><h2 id="accessories-title">Accessories to craft</h2>
+          <p class="field-note">Ranked for a solo Puppeteer. Track a craft to keep it on your prep card across fights.</p></div>
+          <label class="field-select">Show <select id="accessory-scope"><option value="act">This boss’s unlocks</option><option value="past">Unfinished from earlier bosses</option><option value="all">All crafts through this act</option></select></label>
+        </header>
+        <ol id="accessory-list" class="craft-list" role="list"></ol>
+        <p id="craft-empty" class="field-note" hidden>No unfinished crafts from earlier defeated bosses.</p>
+      </section>
       <div class="entry-actions"><div><button type="button" id="defeat-action"></button><p id="defeat-hint"></p></div>
         <div class="scout-links" role="navigation" aria-label="Boss entries">
           <a id="prev-boss" class="side-link" href="#journey" hidden></a>

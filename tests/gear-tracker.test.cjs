@@ -109,3 +109,44 @@ test("untracking a craft preserves its supplies, ownership and the other selecti
   assert.equal(gear.has(crown, crown.needs[0]), true);
   assert.equal(gear.status(crown, 1), "Owned");
 });
+
+test("unfinished rewards include never-tracked crafts from defeated bosses and follow ownership and undo", () => {
+  const gear = journal();
+  const pending = count => gear.unfinishedBossAccessories(count).map(([, name]) => name);
+  const crown = gear.plans.get("Necro Crown");
+  assert.deepEqual(pending(0), []);
+  assert.ok(pending(1).includes("Colossal Ward"));
+  assert.ok(!pending(1).includes("Necro Cape"));
+  assert.ok(!pending(1).includes("Copper Battery"));
+  gear.set(crown, "tracked", true, 1);
+  assert.ok(pending(2).includes(crown.name));
+  assert.ok(pending(2).includes("Necro Cape"));
+  gear.set(crown, "owned", true, 2);
+  assert.ok(!pending(2).includes(crown.name));
+  gear.set(crown, "owned", false, 2);
+  assert.ok(pending(1).includes(crown.name));
+  assert.deepEqual(pending(0), []);
+});
+
+test("optional removal acts on newly owned accessories and keeps their material checks", () => {
+  const store = new Map();
+  let gear = journal(store);
+  const crown = gear.plans.get("Necro Crown");
+  gear.set(crown, "tracked", true, 1);
+  gear.set(crown, "owned", true, 1);
+  assert.ok(gear.has(crown, "tracked"));
+  gear.setAutoRemoveOwned(true);
+  gear = journal(store);
+  assert.ok(gear.autoRemoveOwned);
+  assert.ok(gear.has(crown, "tracked"));
+  gear.set(crown, "owned", false, 1);
+  gear.set(crown, crown.needs[0], true, 1);
+  gear.set(crown, "owned", true, 0);
+  assert.ok(gear.has(crown, "tracked"));
+  gear.set(crown, "owned", true, 1);
+  assert.equal(gear.has(crown, "tracked"), false);
+  assert.ok(gear.has(crown, crown.needs[0]));
+  assert.equal(journal(store).status(crown, 1), "Owned");
+  gear.setAutoRemoveOwned(false);
+  assert.equal(journal(store).autoRemoveOwned, false);
+});
