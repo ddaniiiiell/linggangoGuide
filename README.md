@@ -22,7 +22,7 @@ Expand any tracked item to check off the quantities you have set aside for that 
 
 **Shared materials** adds up the ingredients for tracked, unowned accessories. Enter the total you have set aside for those crafts. The journal allocates each unit to one recipe, starting with the highest-ranked craft, and keeps existing allocations when you add more. The individual checklists share those quantities. Future crafts can be previewed until their boss gate opens. Ritual setups are listed once.
 
-Use **Follow on prep card** in any mod guide to show the most recently available milestones and the next unlock on your home page. AE2, Mekanism, Goety and Ars Nouveau each have gameplay tips. The Ars guide includes a mining crossbow walkthrough and a boss-by-boss mining tool reference.
+Use **Follow on prep card** in any mod guide to see the latest milestones and next unlock. Open **Unlock history** on a followed mod to read every reached milestone, grouped by boss from newest to oldest, with starting milestones at the end. The history uses your recorded defeats and selected world rules. AE2, Mekanism, Goety and Ars Nouveau each have gameplay tips. The Ars guide includes a mining crossbow walkthrough and a boss-by-boss mining tool reference.
 
 ## Content references
 

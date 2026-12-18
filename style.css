@@ -217,6 +217,17 @@ h1[tabindex="-1"]:focus { outline: none; }
 .gear-check[data-partial]:not([data-partial=""])::after { content: attr(data-partial); font-size: .75rem; color: var(--muted); }
 .followed-mod { margin-top: .7rem; padding-top: .55rem; border-top: 1px solid var(--soft-line); }
 .followed-mod p { margin: .2rem 0; font-size: .88rem; }
+.followed-mod h4 { margin: 0; }
+.unlock-history { margin-top: .3rem; color: var(--detail); font-size: .88rem; }
+.unlock-history > summary { width: fit-content; min-height: 44px; align-content: center; padding-block: .55rem; color: var(--green); font-weight: 650; }
+.unlock-history ol { list-style: none; max-width: 76ch; margin: 0; padding: 0 0 .4rem; }
+.unlock-history li { margin: .55rem 0 1rem; padding-left: .85rem; border-left: 2px solid var(--active-line); }
+.unlock-history h5 { margin: 0; color: var(--green); font-size: .88rem; }
+.history-step summary { width: fit-content; padding-block: .4rem; color: var(--ink); }
+.history-step[open] > summary { font-weight: 600; }
+.history-step > p, .history-step > dl { margin: 0 0 .55rem 1rem; }
+.unlock-history dt { margin-top: .4rem; color: var(--ink); font-weight: 600; }
+.unlock-history dd { margin: .1rem 0 0; }
 .mod-card .eyebrow, .milestone .eyebrow { color: var(--green); font-size: .65rem; }
 .mod-card h2, .milestone h2 { font-size: 1.4rem; margin: .25rem 0; }
 .mod-card .guide-link { margin-top: auto; padding-top: .8rem; }

@@ -47,6 +47,27 @@ test("following Ars reflects the crossbow gate, the next book and undoing a vict
   }
 });
 
+test("unlock history contains each reached milestone once, newest boss first, in both rulesets", () => {
+  for (const guide of modGuides) {
+    for (const classic of [false, true]) {
+      for (let defeated = 0; defeated <= ids.length; defeated++) {
+        const { history, latest, available, upcoming } = followedMilestones(guide, ids, defeated, classic);
+        const expected = [];
+        for (let tier = defeated; tier >= 0; tier--) {
+          const bossId = tier ? ids[tier - 1] : null;
+          const steps = guide.steps.filter(step => stageAfter(step, classic) === bossId);
+          if (steps.length) expected.push([tier, steps]);
+        }
+        assert.deepEqual(history, expected, guide.name + " at " + defeated);
+        assert.deepEqual(history[0], [latest, available]);
+        const reached = history.flatMap(([, steps]) => steps);
+        assert.equal(new Set(reached).size, reached.length);
+        assert.ok(upcoming.every(step => !reached.includes(step)));
+      }
+    }
+  }
+});
+
 test("AE2 storage and autocrafting are available before any boss on Standard", () => {
   const upgrades = ae2.steps.filter(step => step.classicAfter);
   assert.deepEqual(upgrades.map(step => stageAfter(step, false)), [null, null, null]);

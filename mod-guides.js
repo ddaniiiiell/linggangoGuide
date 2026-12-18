@@ -129,9 +129,10 @@ function followedMilestones(guide, bossIds, defeatedCount, classic) {
     if (!group.has(tier)) group.set(tier, []);
     group.get(tier).push(step);
   }
-  const latest = Math.max(...reached.keys());
+  const history = [...reached.entries()].sort(([a], [b]) => b - a);
+  const [latest, available] = history[0] || [-Infinity, []];
   const next = Math.min(...upcoming.keys());
-  return { latest, available: reached.get(latest) || [], next, upcoming: upcoming.get(next) || [] };
+  return { history, latest, available, next, upcoming: upcoming.get(next) || [] };
 }
 
 if (typeof module !== "undefined") module.exports = { modGuides, stageAfter, followedMilestones };
