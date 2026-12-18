@@ -9,7 +9,7 @@ const bosses = [
       ["4 iron ingots", "Mine iron ore with a stone pickaxe or better. Smelt the raw iron."],
       ["1 small flower", "Pick a poppy, dandelion, or another single-block flower in the Overworld."],
     ],
-    unlock: "Parrot Staff, Spinal Whip, and Obsidian armor become usable. Goety also opens. Its servants benefit from Minion Damage and follow whip targets.",
+    unlock: "Parrot Staff, Spinal Whip and Obsidian armor become usable. Goety’s Dark Altar opens for servant rituals.",
     staffAdvice: "Make the Parrot for flying enemies. Keep the Slime for grounded fights where it can keep landing hits.",
     staffs: [
       ["Parrot Staff vs. Slime Staff", "The Parrot has 13 base damage and a 35–69 tick cooldown. The Slime has 9.2 and 25–49 ticks. Their average damage per second is similar if every hit lands. Flight makes the Parrot worth taking to Swampjaw."],
@@ -66,7 +66,7 @@ const bosses = [
         ["Sandworm", "Its time underground interrupts minion attacks. Reapply the whip mark when it surfaces."],
       ],
     },
-    unlock: "Spider armor adds two spiders with the full set. The Amethyst Whip, Mekanism and Applied Energistics 2 also unlock.",
+    unlock: "Spider armor adds two spiders with the full set. The Amethyst Whip also unlocks. If Quest Locks is enabled, the AE2 and Mekanism quest chapters open here.",
     staffAdvice: "Switch to the Spider for sustained melee against slow targets. Take the Turret when the boss will stay in its line of fire.",
     staffs: [
       ["Spider Staff", "5.6 damage every 14 ticks, with poison against susceptible enemies. It attacks faster than the Copper Golem but needs to get within 1.35 blocks."],

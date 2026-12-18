@@ -9,6 +9,8 @@
   <script src="theme.js"></script>
   <script defer src="guide-data.js"></script>
   <script defer src="bosses.js"></script>
+  <script defer src="accessories.js"></script>
+  <script defer src="mod-guides.js"></script>
   <script defer src="progress.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -16,7 +18,7 @@
   <a class="skip" href="#main">Skip to guide</a>
   <header class="mast"><div class="frame mast-inner">
     <a class="brand" href="#journey" aria-label="Linggango Field Guide home"><span class="brand-mark" aria-hidden="true">✥</span><span>Linggango <i>Field Guide</i></span></a>
-    <nav aria-label="Guide pages"><a id="nav-journey" href="#journey">Bosses</a><a id="nav-handbook" href="#handbook">Class handbook</a></nav>
+    <nav aria-label="Guide pages"><a id="nav-journey" href="#journey">Bosses</a><a id="nav-mods" href="#mods">Mod guides</a><a id="nav-handbook" href="#handbook">Class handbook</a></nav>
     <span class="edition"><b aria-hidden="true"></b>PACK 6.6.9</span>
     <select id="theme-select" aria-label="Color theme" hidden>
       <option value="system">System theme</option>
@@ -64,12 +66,33 @@
           <section class="entry-card"><h2>Gear to bring</h2><ul id="gear"></ul></section>
         </div>
       </div>
+      <div class="entry-layout after-fight">
+        <section class="entry-card"><h2>Accessories to craft</h2>
+          <p class="field-note">Ranked for solo Puppeteer play after this fight. Some picks also need an optional drop or a trip to another dimension.</p>
+          <label class="field-select">Show <select id="accessory-scope"><option value="act">This act’s crafts</option><option value="all">All crafts through this act</option></select></label>
+          <ol id="accessory-list" class="craft-list"></ol>
+        </section>
+        <section class="entry-card"><h2>Mod unlocks</h2>
+          <p class="field-note" id="boss-mod-status"></p>
+          <div id="boss-mods"></div>
+          <a class="guide-link" href="#mods">Browse mod progression →</a>
+        </section>
+      </div>
       <div class="entry-actions"><div><button type="button" id="defeat-action"></button><p id="defeat-hint"></p></div>
         <div class="scout-links" role="navigation" aria-label="Boss entries">
           <a id="prev-boss" class="side-link" href="#journey" hidden></a>
           <a id="next-boss" class="side-link" href="#journey"></a>
         </div></div>
     </article>
+    <section id="mods-view" class="journal mod-page" aria-labelledby="mods-title" hidden>
+      <a id="mods-back" href="#mods" class="back-link" hidden>← All mod guides</a>
+      <p id="mods-kicker" class="eyebrow russet">The workshop</p>
+      <h1 id="mods-title" tabindex="-1">Mod guides</h1>
+      <p id="mods-intro" class="intro"></p>
+      <label class="field-select">World rules <select id="mod-rules"><option value="standard">Standard</option><option value="classic">Classic Locks</option></select></label>
+      <p class="field-note" id="mod-run-progress"></p>
+      <div id="mod-content"></div>
+    </section>
     <section id="handbook-view" class="journal" aria-labelledby="handbook-title" hidden>
       <p class="eyebrow russet">Puppeteer class</p><h1 id="handbook-title" tabindex="-1">Class handbook</h1>
       <p class="intro">Your abilities, their mod connections, and when to use them.</p>

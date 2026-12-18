@@ -10,7 +10,9 @@ Open `index.html` in a browser or run `python3 -m http.server 8000 --bind 127.0.
 
 All eleven entries are readable from the start. The journal cards and individual entries share the same defeat controls. Only the next boss in act order can be marked defeated, and the most recent defeat can be undone. Previous and Scout links let you browse freely. The journal reuses confirmed Iron Colossus and Goblin Lord kills from the original eight-step checklist on the same browser and origin.
 
-The local storage key `linggango.puppeteer.6.6.9.defeated-bosses.v1` holds the ordered array of defeated boss IDs. Future mod guides can use those IDs as unlock requirements. Blocked storage falls back to progress for the current visit.
+The local storage key `linggango.puppeteer.6.6.9.defeated-bosses.v1` holds the ordered array of defeated boss IDs. The [mod guides](https://ddaniiiiell.github.io/linggangoGuide/#mods) use those same IDs to reveal milestones. Undoing a victory closes its milestones. The world-rules selector defaults to Standard and remembers Classic Locks separately from boss progress. Quest Locks is an independent in-game setting. Blocked storage falls back to progress for the current visit.
+
+Each boss entry ranks accessory crafts for a solo Puppeteer. The selector switches between that act’s picks and the cumulative shortlist, including starting gear. Rankings favor extra attackers, survivability and practical crafting cost. Some entries depend on named side hunts or other components in addition to the boss milestone.
 
 ## Content references
 
@@ -24,6 +26,9 @@ The journal targets [Linggango 6.6.9](https://www.curseforge.com/minecraft/modpa
 | Boss resistances and ranged damage limits | `kubejs/data/linggango_tweaks/tags/entity_types/`, `config/cataclysm.toml` |
 | Bag drops and encounter tactics | `config/armageddon_jei/treasurebags/`, `kubejs/data/linggango/death_tips/armageddon/` |
 | Summonity unlock tiers, damage, slot costs and effects | `kubejs/server_scripts/progression_lock/tags.js`, `config/summonity-common.toml`, Summonity 0.1.7.1 item and entity classes and tooltips, `config/linggango/changelog.md` |
+| Standard and Classic mod gates, optional quest chapters | `kubejs/data/linggango_tweaks/tags/items/gated/`, `gated_classic/` alongside it, and `config/linggango_tweaks-common.toml` |
+| Modded token routes, QIO and AE2 Things overrides | `kubejs/data/linggango_integration/recipes/38_summon_routes/` and `kubejs/server_scripts/mods/{mekanism,ae2}/recipes.js` |
+| Accessory recipes, drops and effects | Installed Armageddon 3.3.0b, Summonity 0.1.7.1, Terramity 0.9.8 and Goety 2.5.60.2 recipe, item, biome and language data, pack recipe overrides and Armageddon treasure bag tables |
 
 The eight tokens with a soul slot cover 33 eligible bosses. Each comparison favors a solo Puppeteer using the previous act’s gear. Base health and armor come from the installed pack. The recommendations weigh how often summons can reach a target, exposure to return attacks, shield phases, healing and travel gates. The Strange Coin also accepts a Mystical Agriculture Inferium Ingot. The Ender Dragon supplies tears for Act VI, and the Bringer of Doom supplies the Sigil for Act VIII.
 
@@ -33,4 +38,4 @@ Additional encounter references include the [pack boss locations](https://wiki.v
 
 ## Editing and testing
 
-Update boss entries in `bosses.js` and keep their IDs stable for saved progress. Class handbook content lives in `guide-data.js`. Run `node --test tests/progress.test.cjs` to check the order, undo, and migration.
+Update boss entries in `bosses.js` and keep their IDs stable for saved progress. Class handbook content lives in `guide-data.js`. The priority order in `accessories.js` applies to both accessory views. Edit `mod-guides.js` to update both a mod page and the matching boss dropdowns. Run `node --test tests/*.test.cjs` to check the guide data, order, undo and migration.

@@ -2,10 +2,12 @@
 
 const saveKey = "linggango.puppeteer.6.6.9.defeated-bosses.v1";
 const openingKey = "linggango.puppeteer.6.6.9.opening.v1";
+const rulesKey = "linggango.guide.world-rules";
 const ids = bosses.map(boss => boss.id);
 const byId = id => document.getElementById(id);
 const cards = new Map();
 let selectedBoss;
+let selectedMod;
 let storageAvailable = true;
 let progress = new JourneyProgress(ids);
 
@@ -67,6 +69,96 @@ function bossUrl(boss) {
   return "#boss/" + boss.id;
 }
 
+function guideLink(label, hash, className = "guide-link") {
+  const link = element("a", className, label);
+  link.href = hash;
+  return link;
+}
+
+function renderAccessories() {
+  const actIndex = ids.indexOf(selectedBoss.id);
+  const all = byId("accessory-scope").value === "all";
+  const rows = accessoryCrafts.filter(([after]) => all ? ids.indexOf(after) <= actIndex : after === selectedBoss.id);
+  byId("accessory-list").replaceChildren(...rows.map(([after, name, reason]) => {
+    const item = element("li");
+    item.append(element("strong", "", name));
+    if (all) item.append(element("small", "craft-stage", after ? "Act " + bosses[ids.indexOf(after)].act : "Starting gear"));
+    item.append(element("p", "", reason));
+    return item;
+  }));
+}
+
+function servantFoci(foci) {
+  const details = element("details", "comparison servant-foci");
+  const list = element("dl");
+  fillDescriptions(list, foci);
+  details.append(element("summary", "", "Servant foci at this tier"), list,
+    element("p", "comparison-note", "These foci pass their Keeper requirement here. Check the Black Book and JEI for each ritual’s setup and ingredients."));
+  return details;
+}
+
+function renderBossMods(boss) {
+  const classic = byId("mod-rules").value === "classic";
+  const groups = [];
+  for (const mod of modGuides) {
+    const steps = mod.steps.filter(step => stageAfter(step, classic) === boss.id);
+    if (!steps.length) continue;
+    const details = element("details", "comparison");
+    details.append(element("summary", "", mod.short));
+    const list = element("dl");
+    fillDescriptions(list, steps.map(step => [step.title, step.tip]));
+    details.append(list);
+    for (const step of steps) {
+      if (step.foci) details.append(servantFoci(step.foci));
+    }
+    details.append(guideLink("Open " + mod.short + " guide →", "#mod/" + mod.id));
+    groups.push(details);
+  }
+  byId("boss-mods").replaceChildren(...groups);
+  if (!groups.length) byId("boss-mods").append(element("p", "field-note", "No new milestone for AE2, Mekanism or Goety at this act."));
+}
+
+function renderModPages() {
+  const classic = byId("mod-rules").value === "classic";
+  const mod = selectedMod;
+  byId("mods-back").hidden = !mod;
+  byId("mods-kicker").textContent = mod ? "Pack 6.6.9 · Mod " + mod.version : "The workshop";
+  byId("mods-title").textContent = mod ? mod.name : "Mod guides";
+  byId("mods-intro").textContent = mod ? mod.intro : "Follow a mod from its first useful craft to the upgrades your boss victories open.";
+  byId("mod-run-progress").textContent = byId("boss-count").textContent + " · Matches the victories in your boss journal.";
+  const content = byId("mod-content");
+  content.replaceChildren();
+  if (!mod) {
+    const grid = element("div", "mod-grid");
+    for (const guide of modGuides) {
+      const card = guideLink("", "#mod/" + guide.id, "mod-card");
+      const available = guide.steps.filter(step => ids.indexOf(stageAfter(step, classic)) < progress.count).length;
+      card.append(element("span", "eyebrow", available + " of " + guide.steps.length + " milestones available"),
+        element("h2", "", guide.name), element("p", "", guide.intro), element("span", "guide-link", "Open guide →"));
+      grid.append(card);
+    }
+    content.append(grid);
+    return;
+  }
+  const timeline = element("ol", "mod-timeline");
+  const ordered = [...mod.steps].sort((a, b) => ids.indexOf(stageAfter(a, classic)) - ids.indexOf(stageAfter(b, classic)));
+  for (const step of ordered) {
+    const after = stageAfter(step, classic);
+    const boss = bosses[ids.indexOf(after)];
+    const available = !boss || ids.indexOf(after) < progress.count;
+    const row = element("li", available ? "milestone" : "milestone locked");
+    const status = boss ? (available ? "Available after " : "Opens after ") + boss.name : "Available from the start";
+    row.append(element("span", "eyebrow", step.kind ? step.kind + " · " + status : status), element("h2", "", step.title));
+    if (available) {
+      row.append(element("p", "", step.tip));
+      if (step.foci) row.append(servantFoci(step.foci));
+    }
+    if (boss) row.append(guideLink((available ? "View " : "Scout ") + boss.name + " →", bossUrl(boss)));
+    timeline.append(row);
+  }
+  content.append(timeline, guideLink(mod.source[0] + " ↗", mod.source[1]));
+}
+
 function buildJournal() {
   for (const boss of bosses) {
     const link = element("a", "boss-tile");
@@ -110,8 +202,11 @@ function renderProgress() {
     check.checked = index < count;
     check.disabled = index > count || index < count - 1;
   });
+  if (!byId("mods-view").hidden) renderModPages();
   if (!selectedBoss) return;
   const index = ids.indexOf(selectedBoss.id);
+  const ruleLabel = byId("mod-rules").value === "classic" ? "Classic Locks" : "Standard rules";
+  byId("boss-mod-status").textContent = (index < count ? "Reached in your journal" : "Preview after victory") + " · " + ruleLabel;
   const action = byId("defeat-action");
   action.disabled = cards.get(selectedBoss.id).check.disabled;
   action.dataset.action = index >= count ? "record" : "undo";
@@ -159,6 +254,9 @@ function showBoss(boss) {
     item.append(element("strong", "", name), " — " + tip);
     return item;
   }));
+  byId("accessory-scope").value = "act";
+  renderAccessories();
+  renderBossMods(boss);
   const next = bosses[index + 1];
   const previous = bosses[index - 1];
   const back = byId("prev-boss");
@@ -172,25 +270,34 @@ function showBoss(boss) {
 function showPage(moveFocus = false) {
   const handbook = location.hash === "#handbook";
   selectedBoss = bosses.find(boss => bossUrl(boss) === location.hash);
-  const overview = !handbook && !selectedBoss;
+  selectedMod = modGuides.find(mod => location.hash === "#mod/" + mod.id);
+  const mods = Boolean(selectedMod) || location.hash === "#mods";
+  const overview = !handbook && !selectedBoss && !mods;
   byId("journal-hero").hidden = !overview;
   byId("journey-view").hidden = !overview;
   byId("handbook-view").hidden = !handbook;
   byId("boss-view").hidden = !selectedBoss;
-  byId("nav-journey").setAttribute("aria-current", handbook ? "false" : "page");
+  byId("mods-view").hidden = !mods;
+  byId("nav-mods").setAttribute("aria-current", mods ? "page" : "false");
+  byId("nav-journey").setAttribute("aria-current", overview || selectedBoss ? "page" : "false");
   byId("nav-handbook").setAttribute("aria-current", handbook ? "page" : "false");
   if (selectedBoss) showBoss(selectedBoss);
-  document.title = (selectedBoss?.name || (handbook ? "Class handbook" : "Boss journal")) + " · Linggango Field Guide";
+  document.title = (selectedBoss?.name || selectedMod?.name || (mods ? "Mod guides" : handbook ? "Class handbook" : "Boss journal")) + " · Linggango Field Guide";
   byId("notice").textContent = storageAvailable ? "" : "Progress is available for this visit only.";
   renderProgress();
   if (moveFocus && location.hash !== "#boss-grid") {
-    const heading = byId(selectedBoss ? "entry-name" : handbook ? "handbook-title" : "hero-title");
+    const heading = byId(selectedBoss ? "entry-name" : mods ? "mods-title" : handbook ? "handbook-title" : "hero-title");
     heading.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
 }
 
 restore();
+function loadWorldRules() {
+  try { byId("mod-rules").value = localStorage.getItem(rulesKey) === "classic" ? "classic" : "standard"; }
+  catch { /* The selector still works during this visit. */ }
+}
+loadWorldRules();
 buildJournal();
 showPage();
 document.querySelector(".skip").addEventListener("click", event => {
@@ -199,8 +306,19 @@ document.querySelector(".skip").addEventListener("click", event => {
 });
 window.addEventListener("hashchange", () => showPage(true));
 window.addEventListener("storage", event => {
+  if (event.key === rulesKey || event.key === null) {
+    loadWorldRules();
+    if (selectedBoss) renderBossMods(selectedBoss);
+  }
+  if (event.key === rulesKey) { renderProgress(); return; }
   if (event.key !== saveKey && event.key !== null) return;
   restore();
+  renderProgress();
+});
+byId("accessory-scope").addEventListener("change", renderAccessories);
+byId("mod-rules").addEventListener("change", () => {
+  try { localStorage.setItem(rulesKey, byId("mod-rules").value); }
+  catch { /* Keep the selection for this visit. */ }
   renderProgress();
 });
 byId("defeat-action").addEventListener("click", () => {
