@@ -128,25 +128,57 @@ test("unfinished rewards include never-tracked crafts from defeated bosses and f
   assert.deepEqual(pending(0), []);
 });
 
-test("optional removal acts on newly owned accessories and keeps their material checks", () => {
+test("hiding and showing already-owned tracked accessories preserves the original selection and checks", () => {
   const store = new Map();
-  let gear = journal(store);
+  const gear = journal(store);
   const crown = gear.plans.get("Necro Crown");
+  const ward = gear.plans.get("Colossal Ward");
+  const visible = run => run.prepAccessories().visible.map(([, name]) => name);
   gear.set(crown, "tracked", true, 1);
-  gear.set(crown, "owned", true, 1);
-  assert.ok(gear.has(crown, "tracked"));
-  gear.setAutoRemoveOwned(true);
-  gear = journal(store);
-  assert.ok(gear.autoRemoveOwned);
-  assert.ok(gear.has(crown, "tracked"));
-  gear.set(crown, "owned", false, 1);
   gear.set(crown, crown.needs[0], true, 1);
-  gear.set(crown, "owned", true, 0);
-  assert.ok(gear.has(crown, "tracked"));
   gear.set(crown, "owned", true, 1);
-  assert.equal(gear.has(crown, "tracked"), false);
-  assert.ok(gear.has(crown, crown.needs[0]));
-  assert.equal(journal(store).status(crown, 1), "Owned");
-  gear.setAutoRemoveOwned(false);
-  assert.equal(journal(store).autoRemoveOwned, false);
+  gear.set(ward, "tracked", true, 1);
+
+  assert.deepEqual(visible(gear), [crown.name, ward.name]);
+  gear.setHideOwned(true);
+  assert.deepEqual(visible(gear), [ward.name]);
+  assert.equal(gear.prepAccessories().hiddenCount, 1);
+  const reloaded = journal(store);
+  assert.ok(reloaded.hideOwned);
+  reloaded.setHideOwned(false);
+  assert.deepEqual(visible(reloaded), [crown.name, ward.name]);
+  assert.equal(reloaded.status(crown, 1), "Owned");
+  assert.ok(reloaded.has(crown, crown.needs[0]));
+});
+
+test("marking an accessory owned while filtered can be reversed without tracking it again", () => {
+  const gear = journal();
+  const crown = gear.plans.get("Necro Crown");
+  gear.setHideOwned(true);
+  gear.set(crown, "tracked", true, 1);
+  gear.set(crown, "owned", true, 0);
+  assert.equal(gear.prepAccessories().visible.length, 1);
+  gear.set(crown, "owned", true, 1);
+  assert.ok(gear.has(crown, "tracked"));
+  assert.deepEqual(gear.prepAccessories(), { visible: [], hiddenCount: 1 });
+  gear.set(crown, "owned", false, 1);
+  assert.equal(gear.prepAccessories().visible[0][1], crown.name);
+  gear.set(crown, "owned", true, 1);
+  gear.set(crown, "tracked", false, 1);
+  gear.setHideOwned(false);
+  assert.deepEqual(gear.prepAccessories(), { visible: [], hiddenCount: 0 });
+  assert.equal(gear.status(crown, 1), "Owned");
+});
+
+test("old saved preferences hide owned picks and respect an absent tracking flag", () => {
+  const prefix = "linggango.puppeteer.6.6.9.gear.v1.";
+  const gear = journal(new Map([
+    [prefix + "auto-remove-owned", "1"],
+    [prefix + "goety:necro_crown/owned", "1"],
+    [prefix + "goety:necro_crown/tracked", "1"],
+    [prefix + "armageddon_mod:colossal_ward/owned", "1"],
+  ]));
+  assert.equal(gear.prepAccessories().hiddenCount, 1);
+  gear.setHideOwned(false);
+  assert.deepEqual(gear.prepAccessories().visible.map(([, name]) => name), ["Necro Crown"]);
 });

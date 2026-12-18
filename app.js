@@ -185,18 +185,22 @@ function renderAccessoryChoices() {
 
 function renderTrackedAccessories() {
   const list = byId("prep-accessory");
+  const { visible, hiddenCount } = gearJournal.prepAccessories();
+  const visibleNames = new Set(visible.map(([, name]) => name));
   const existing = new Map();
   for (const row of [...list.children]) {
-    const plan = gearJournal.plans.get(row.dataset.accessory);
-    if (gearJournal.has(plan, "tracked")) {
-      existing.set(plan.name, row);
+    const name = row.dataset.accessory;
+    if (visibleNames.has(name)) {
+      existing.set(name, row);
     } else {
-      if (row.contains(document.activeElement)) byId("accessory-picker").querySelector("summary").focus();
+      if (row.contains(document.activeElement)) {
+        const hidden = gearJournal.has(gearJournal.plans.get(name), "tracked");
+        (hidden ? byId("hide-owned") : byId("accessory-picker").querySelector("summary")).focus();
+      }
       row.remove();
     }
   }
-  const tracked = accessoryCrafts.filter(([, name]) => gearJournal.has(gearJournal.plans.get(name), "tracked"));
-  for (const [index, [after, name, tip]] of tracked.entries()) {
+  for (const [index, [after, name, tip]] of visible.entries()) {
     let row = existing.get(name);
     if (row) {
       updateGearTracker(row.querySelector(".gear-tracker"));
@@ -212,11 +216,14 @@ function renderTrackedAccessories() {
     }
     if (list.children[index] !== row) list.insertBefore(row, list.children[index] || null);
   }
-  byId("tracked-empty").hidden = tracked.length > 0;
+  const empty = byId("tracked-empty");
+  empty.hidden = visible.length > 0;
+  empty.textContent = hiddenCount ? "All your tracked accessories are owned. Turn off Hide owned accessories to show them."
+    : "Choose accessories to keep their crafting checklists here.";
 }
 
 function refreshAccessorySelections() {
-  byId("auto-remove-owned").checked = gearJournal.autoRemoveOwned;
+  byId("hide-owned").checked = gearJournal.hideOwned;
   for (const input of document.querySelectorAll("input[data-track-accessory]")) {
     input.checked = gearJournal.has(gearJournal.plans.get(input.dataset.trackAccessory), "tracked");
   }
@@ -551,7 +558,7 @@ window.addEventListener("hashchange", () => showPage(true));
 window.addEventListener("storage", event => {
   if (event.key === null || event.key.startsWith(gearKeyPrefix)) {
     gearJournal.invalidate(event.key);
-    if (event.key === null || event.key === autoRemoveOwnedKey || event.key.endsWith("/tracked")) {
+    if (event.key === null || event.key === hideOwnedKey || event.key.endsWith("/tracked")) {
       refreshAccessorySelections();
       if (event.key !== null) return;
     }
@@ -591,10 +598,11 @@ byId("main").addEventListener("change", event => {
   if (plan.accessory && input.dataset.field === "owned") refreshOwnership();
   refreshGearChecks();
 });
-byId("auto-remove-owned").addEventListener("change", event => {
-  if (!gearJournal.setAutoRemoveOwned(event.target.checked)) {
+byId("hide-owned").addEventListener("change", event => {
+  if (!gearJournal.setHideOwned(event.target.checked)) {
     byId("notice").textContent = "This preference is saved for this visit only.";
   }
+  renderTrackedAccessories();
 });
 byId("summon-route").addEventListener("change", event => {
   if (!selectedBoss) return;

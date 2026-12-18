@@ -1,7 +1,8 @@
 "use strict";
 
 const gearKeyPrefix = "linggango.puppeteer.6.6.9.gear.v1.";
-const autoRemoveOwnedKey = gearKeyPrefix + "auto-remove-owned";
+// Reuse the saved preference from the original "Remove when marked owned" toggle.
+const hideOwnedKey = gearKeyPrefix + "auto-remove-owned";
 
 // One key per check lets two tabs update different supplies independently.
 class GearJournal {
@@ -22,12 +23,12 @@ class GearJournal {
     return this.readCheck(gearKeyPrefix + plan.id + "/" + field);
   }
 
-  get autoRemoveOwned() {
-    return this.readCheck(autoRemoveOwnedKey);
+  get hideOwned() {
+    return this.readCheck(hideOwnedKey);
   }
 
-  setAutoRemoveOwned(enabled) {
-    return this.writeCheck(autoRemoveOwnedKey, enabled);
+  setHideOwned(enabled) {
+    return this.writeCheck(hideOwnedKey, enabled);
   }
 
   readCheck(key) {
@@ -44,11 +45,7 @@ class GearJournal {
     if (field === "tracked") {
       if (!plan.accessory) return;
     } else if (defeatedCount < plan.required || (field !== "owned" && !plan.needs.includes(field))) return;
-    const saved = this.writeCheck(gearKeyPrefix + plan.id + "/" + field, checked);
-    if (field === "owned" && checked && plan.accessory && this.autoRemoveOwned && this.has(plan, "tracked")) {
-      return this.writeCheck(gearKeyPrefix + plan.id + "/tracked", false) && saved;
-    }
-    return saved;
+    return this.writeCheck(gearKeyPrefix + plan.id + "/" + field, checked);
   }
 
   writeCheck(key, checked) {
@@ -65,6 +62,12 @@ class GearJournal {
       const plan = this.plans.get(name);
       return after !== null && plan.required <= defeatedCount && !this.has(plan, "owned");
     });
+  }
+
+  prepAccessories() {
+    const tracked = this.accessories.filter(([, name]) => this.has(this.plans.get(name), "tracked"));
+    const visible = this.hideOwned ? tracked.filter(([, name]) => !this.has(this.plans.get(name), "owned")) : tracked;
+    return { visible, hiddenCount: tracked.length - visible.length };
   }
 
   status(plan, defeatedCount) {
