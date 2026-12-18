@@ -46,12 +46,21 @@
           <div class="prep-columns">
             <section><h3>Summon</h3><strong id="prep-summon"></strong><p id="prep-route"></p>
               <details class="prep-materials"><summary>Materials to gather</summary><p id="prep-route-note"></p><dl id="prep-materials"></dl></details>
-              <h3 class="prep-accessory-heading">Accessory pick</h3><div id="prep-accessory"></div>
             </section>
             <section><h3>Gear to bring <span id="prep-owned"></span></h3><div id="prep-gear"></div></section>
           </div>
           <p class="prep-reward"><strong>After victory</strong> <span id="prep-unlock"></span></p>
         </div>
+        <section class="tracked-accessories" aria-labelledby="tracked-heading">
+          <h3 id="tracked-heading">Tracked accessories</h3>
+          <details id="accessory-picker">
+            <summary>Choose accessories</summary>
+            <label class="field-select">Unlock stage <select id="accessory-stage"></select></label>
+            <div id="accessory-choices"></div>
+          </details>
+          <p id="tracked-empty" class="field-note">Choose accessories to keep their crafting checklists here.</p>
+          <div id="prep-accessory"></div>
+        </section>
       </section>
       <div class="journal-heading"><div><p class="eyebrow russet">The Path</p><h2 id="journey-title">Boss encounters</h2></div>
         <div class="journal-progress"><span id="boss-count">0 of 11 defeated</span><progress id="boss-progress" value="0" max="11" aria-labelledby="boss-count"></progress></div>
@@ -91,7 +100,7 @@
       </div>
       <div class="entry-layout after-fight">
         <section class="entry-card"><h2>Accessories to craft</h2>
-          <p class="field-note">Ranked for solo Puppeteer play after this fight. Some picks also need an optional drop or a trip to another dimension.</p>
+          <p class="field-note">Ranked for solo Puppeteer play after this fight. Select any accessories you want on your prep card, even while scouting ahead.</p>
           <label class="field-select">Show <select id="accessory-scope"><option value="act">This act’s crafts</option><option value="all">All crafts through this act</option></select></label>
           <ol id="accessory-list" class="craft-list"></ol>
         </section>

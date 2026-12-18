@@ -78,3 +78,34 @@ test("independent check writes from different tabs coexist and blocked storage w
   assert.equal(blocked.set(parrot, "owned", true, 1), false);
   assert.equal(blocked.status(parrot, 1), "Owned");
 });
+
+test("several accessories from the same or later acts can be tracked before the craft unlocks", () => {
+  const store = new Map();
+  const gear = journal(store);
+  const picks = ["Necro Crown", "Colossal Ward", "Pygmy Necklace"];
+  for (const name of picks) {
+    const plan = gear.plans.get(name);
+    assert.equal(gear.has(plan, "tracked"), false);
+    assert.equal(gear.set(plan, "tracked", true, 0), true);
+    assert.equal(gear.status(plan, 0), "Locked");
+    assert.equal(gear.set(plan, "owned", true, 0), undefined);
+  }
+  const restored = journal(store);
+  for (const name of picks) assert.equal(restored.has(restored.plans.get(name), "tracked"), true);
+  assert.equal(gear.set(gear.plans.get("Parrot Staff"), "tracked", true, 0), undefined);
+});
+
+test("untracking a craft preserves its supplies, ownership and the other selections", () => {
+  const gear = journal();
+  const crown = gear.plans.get("Necro Crown");
+  const ward = gear.plans.get("Colossal Ward");
+  gear.set(crown, "tracked", true, 1);
+  gear.set(ward, "tracked", true, 1);
+  gear.set(crown, crown.needs[0], true, 1);
+  gear.set(crown, "owned", true, 1);
+  gear.set(crown, "tracked", false, 0);
+  assert.equal(gear.has(crown, "tracked"), false);
+  assert.equal(gear.has(ward, "tracked"), true);
+  assert.equal(gear.has(crown, crown.needs[0]), true);
+  assert.equal(gear.status(crown, 1), "Owned");
+});

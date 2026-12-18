@@ -10,7 +10,7 @@ class GearJournal {
       const after = "after" in plan ? plan.after : accessoryGates.get(plan.name);
       const required = after === null ? 0 : bossIds.indexOf(after) + 1;
       if (after !== null && !required) throw new Error("Unknown gear milestone for " + plan.name);
-      return [plan.name, { ...plan, after, required }];
+      return [plan.name, { ...plan, after, required, accessory: accessoryGates.has(plan.name) }];
     }));
     this.getStorage = getStorage;
     this.marks = new Map();
@@ -28,7 +28,9 @@ class GearJournal {
   }
 
   set(plan, field, checked, defeatedCount) {
-    if (defeatedCount < plan.required || (field !== "owned" && !plan.needs.includes(field))) return;
+    if (field === "tracked") {
+      if (!plan.accessory) return;
+    } else if (defeatedCount < plan.required || (field !== "owned" && !plan.needs.includes(field))) return;
     const key = gearKeyPrefix + plan.id + "/" + field;
     this.marks.set(key, checked);
     try {
