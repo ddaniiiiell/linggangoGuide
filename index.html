@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f5ed">
+  <meta name="theme-color" content="#f6f4ec">
   <title>The Puppeteer’s journey · Linggango Field Guide</title>
   <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
   <script defer src="guide-data.js"></script>
   <script defer src="progress.js"></script>
   <script defer src="app.js"></script>
@@ -16,6 +17,11 @@
     <a class="brand" href="#journey" aria-label="Linggango Field Guide home"><span class="brand-mark" aria-hidden="true">✥</span><span>Linggango <i>Field Guide</i></span></a>
     <nav aria-label="Guide pages"><a id="nav-journey" href="#journey">Journey</a><a id="nav-handbook" href="#handbook">Class handbook</a></nav>
     <span class="edition"><b aria-hidden="true"></b>PACK 6.6.9</span>
+    <select id="theme-select" aria-label="Color theme" hidden>
+      <option value="system">System theme</option>
+      <option value="light">Light mode</option>
+      <option value="dark">Dark mode</option>
+    </select>
   </div></header>
   <main class="frame" id="main" tabindex="-1">
     <section class="hero" aria-labelledby="hero-title">
