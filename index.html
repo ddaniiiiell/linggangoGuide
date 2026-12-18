@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ed">
+  <title>The Puppeteer’s journey · Linggango Field Guide</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="guide-data.js"></script>
+  <script defer src="progress.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to guide</a>
+  <header class="mast"><div class="frame mast-inner">
+    <a class="brand" href="#journey" aria-label="Linggango Field Guide home"><span class="brand-mark" aria-hidden="true">✥</span><span>Linggango <i>Field Guide</i></span></a>
+    <nav aria-label="Guide pages"><a id="nav-journey" href="#journey">Journey</a><a id="nav-handbook" href="#handbook">Class handbook</a></nav>
+    <span class="edition"><b aria-hidden="true"></b>PACK 6.6.9</span>
+  </div></header>
+  <main class="frame" id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy"><p class="eyebrow"><span class="hero-rule"></span><span id="hero-label">Puppeteer journey</span></p>
+        <h1 id="hero-title">The opening stretch</h1>
+        <p id="hero-description">Guide your first summons from sticks and stones to the fall of the first two Keepers.</p>
+        <button type="button" id="next-action">Go to next step <span aria-hidden="true">↓</span></button>
+      </div>
+      <span class="fig" aria-hidden="true">THE IRON COLOSSUS</span>
+    </section>
+    <div class="layout">
+      <section id="journey-view" aria-labelledby="journey-title">
+        <div class="section-heading"><div><p class="eyebrow russet">The Path</p><h2 id="journey-title">Journey checklist</h2></div><span id="step-count" class="count"></span></div>
+        <p class="intro">Follow this route in order. You can undo your most recent check.</p>
+        <div id="chapters"></div>
+        <div id="finished" class="finish" hidden><strong>Both Keepers defeated.</strong> Gold equipment is open. Your class handbook has a use for the Goblin Lord’s Gilded Plates.</div>
+      </section>
+      <section id="handbook-view" aria-labelledby="handbook-title" hidden>
+        <div class="section-heading"><div><p class="eyebrow russet">Puppeteer class</p><h2 id="handbook-title">Class handbook</h2></div></div>
+        <p class="intro">Your abilities, their mod connections, and when to use them.</p><div id="notes"></div>
+      </section>
+      <aside aria-label="Run overview">
+        <section class="side-card run-card"><p class="eyebrow">Run progress</p><h2 id="keeper-count">0 of 2 Keepers</h2><div id="bar" class="bar" aria-hidden="true"></div><div class="progress-info"><span id="mini-count"></span><span id="percent"></span></div></section>
+        <section class="side-card class-card"><div class="class-header"><span class="puppet-mark" aria-hidden="true"><i></i><b></b><em></em></span><div><p class="eyebrow">Your class</p><h2>Puppeteer</h2></div></div>
+          <dl><div><dt>Minion slots</dt><dd>+2</dd></div><div><dt>Minion damage</dt><dd>+25%</dd></div><div><dt>Minion range</dt><dd>+50%</dd></div><div><dt>Max health</dt><dd class="penalty">−2 hearts</dd></div></dl>
+          <a href="#handbook" id="class-link" class="side-link">Open class handbook <span aria-hidden="true">↗</span></a>
+        </section>
+      </aside>
+    </div>
+    <p role="status" id="notice" class="notice"></p>
+    <noscript><p>This checklist needs JavaScript to track steps and save progress.</p></noscript>
+  </main>
+  <footer class="frame"><span>Linggango Field Guide</span><a href="https://www.curseforge.com/minecraft/modpacks/linggango/files/10085608">Pack 6.6.9 ↗</a></footer>
+</body>
+</html>
