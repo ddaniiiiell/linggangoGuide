@@ -11,6 +11,8 @@
   <script defer src="bosses.js"></script>
   <script defer src="summon-routes.js"></script>
   <script defer src="accessories.js"></script>
+  <script defer src="gear-plans.js"></script>
+  <script defer src="gear-tracker.js"></script>
   <script defer src="mod-guides.js"></script>
   <script defer src="progress.js"></script>
   <script defer src="app.js"></script>
@@ -32,10 +34,25 @@
       <div class="hero-copy"><p class="eyebrow"><span class="hero-rule"></span>Puppeteer journey</p>
         <h1 id="hero-title" tabindex="-1">The boss journal</h1>
         <p id="hero-description">Track the eleven acts of The Path. Scout each summon and outfit your minions for the next fight.</p>
-        <a id="next-action" href="#boss/iron-colossus">Prepare for Iron Colossus</a>
+        <a class="hero-jump" href="#boss-grid">Jump to boss encounters ↓</a>
       </div>
     </section>
     <section id="journey-view" class="journal" aria-labelledby="journey-title">
+      <section class="prep-card" aria-labelledby="prep-title">
+        <header class="prep-head"><div id="prep-stamp"></div><div>
+          <p id="prep-act" class="eyebrow russet"></p><h2 id="prep-title"></h2>
+        </div><a id="next-action" href="#boss/iron-colossus">Prepare for Iron Colossus</a></header>
+        <div id="prep-body">
+          <div class="prep-columns">
+            <section><h3>Summon</h3><strong id="prep-summon"></strong><p id="prep-route"></p>
+              <details class="prep-materials"><summary>Materials to gather</summary><p id="prep-route-note"></p><dl id="prep-materials"></dl></details>
+              <h3 class="prep-accessory-heading">Accessory pick</h3><div id="prep-accessory"></div>
+            </section>
+            <section><h3>Gear to bring <span id="prep-owned"></span></h3><div id="prep-gear"></div></section>
+          </div>
+          <p class="prep-reward"><strong>After victory</strong> <span id="prep-unlock"></span></p>
+        </div>
+      </section>
       <div class="journal-heading"><div><p class="eyebrow russet">The Path</p><h2 id="journey-title">Boss encounters</h2></div>
         <div class="journal-progress"><span id="boss-count">0 of 11 defeated</span><progress id="boss-progress" value="0" max="11" aria-labelledby="boss-count"></progress></div>
       </div>
@@ -66,7 +83,9 @@
               <dl id="staff-options"></dl>
               <p class="comparison-note">Values are base damage and minion attack cooldowns from pack 6.6.9. At normal speed, 20 ticks is one second. Time spent chasing, missed hits and boss defenses affect damage in a fight.</p>
             </details>
-            <p id="class-growth"></p></section>
+            <p id="class-growth"></p>
+            <details id="gear-upgrades" class="comparison" hidden><summary>Track equipment unlocked here</summary><div id="upgrade-trackers"></div></details>
+          </section>
           <section class="entry-card"><h2>Gear to bring</h2><ul id="gear"></ul></section>
         </div>
       </div>

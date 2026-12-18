@@ -16,10 +16,12 @@ Each boss entry ranks accessory crafts for a solo Puppeteer. The selector switch
 
 Eight tokens have a summon route picker. The Boss Soul route shows the eligible fights. Choosing a machine, ritual or the Strange Coin’s Inferium alternative shows that route’s quantities and acquisition tips. Each boss remembers its own selection in this browser. Iron Colossus, the Calamities and Nyxaris show their single material list directly.
 
-## Planned after the route picker
+The next-boss prep card follows your next undefeated Keeper and the summon route you selected on its boss page. It shows the recommended loadout, the top-ranked accessory from your latest victory (or the starting list), and what the win unlocks.
 
-- A “Before the next boss” card with the next summon, preparation and relevant unlocks.
-- Gear tracking that distinguishes an unlocked upgrade from one you can craft or have already made.
+Expand any tracked item to check off the quantities you have set aside for that craft. A complete checklist gives **Ready to craft**. Mark the item owned once you have it. Armor quantities cover the full set, and drop-only gear lists its hunt. Checks are manual, per item and saved in this browser. The same item shares its state on every page. Undoing a prerequisite victory locks that gear again and preserves its checks for when you reach the tier again.
+
+## Still planned
+
 - Followed mods so you can highlight the unlocks you care about.
 
 ## Content references
@@ -49,3 +51,5 @@ Additional encounter references include the [pack boss locations](https://wiki.v
 Update boss entries in `bosses.js` and keep their IDs stable for saved progress. Class handbook content lives in `guide-data.js`. The priority order in `accessories.js` applies to both accessory views. Edit `mod-guides.js` to update both a mod page and the matching boss dropdowns. Run `node --test tests/*.test.cjs` to check the guide data, order, undo and migration.
 
 `summon-routes.js` holds the 39 integration recipes, their material sources, and the Strange Coin’s Inferium substitution. Keep route IDs stable within each boss for saved selections.
+
+`gear-plans.js` lists the installed pack’s gear inputs, including Goety ritual requirements and smithing templates. Accessory gates come from `accessories.js`. The gear journal keys each ownership or supply check by item ID and field so that edits in separate tabs can coexist.

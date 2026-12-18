@@ -6,6 +6,7 @@ const rulesKey = "linggango.guide.world-rules";
 const routeKeyPrefix = "linggango.puppeteer.6.6.9.summon-route.v1.";
 const routeChoices = new Map();
 const ids = bosses.map(boss => boss.id);
+const gearJournal = new GearJournal(gearPlans, accessoryCrafts, ids, () => localStorage);
 const byId = id => document.getElementById(id);
 const cards = new Map();
 let selectedBoss;
@@ -77,6 +78,98 @@ function guideLink(label, hash, className = "guide-link") {
   return link;
 }
 
+function gearCheck(field, label) {
+  const row = element("label", "gear-check");
+  const input = element("input");
+  input.type = "checkbox";
+  input.dataset.field = field;
+  row.append(input, label);
+  return row;
+}
+
+function gearTracker(name, { title = "Track gear", tip = "" } = {}) {
+  const plan = gearJournal.plans.get(name);
+  const details = element("details", "gear-tracker");
+  details.dataset.gear = name;
+  const summary = element("summary");
+  summary.append(element("span", "gear-label", title), element("span", "gear-status"));
+  const body = element("div", "gear-checks");
+  body.setAttribute("role", "group");
+  body.setAttribute("aria-label", name);
+  if (tip) body.append(element("p", "gear-tip", tip[0].toUpperCase() + tip.slice(1)));
+  if (plan.hunt) body.append(element("p", "gear-tip", plan.hunt));
+  if (plan.after) body.append(element("p", "gear-gate", "Opens after " + bosses[plan.required - 1].name + "."));
+  if (plan.needs.length) {
+    body.append(element("p", "gear-instruction", "Check the supplies you have for this craft."));
+    for (const need of plan.needs) body.append(gearCheck(need, need));
+  }
+  body.append(gearCheck("owned", plan.hunt ? "Obtained" : "Crafted or already owned"));
+  details.append(summary, body);
+  updateGearTracker(details);
+  return details;
+}
+
+function updateGearTracker(details) {
+  const plan = gearJournal.plans.get(details.dataset.gear);
+  const status = gearJournal.status(plan, progress.count);
+  const locked = status === "Locked";
+  details.dataset.status = status;
+  details.querySelector(".gear-status").textContent = status;
+  const summary = details.querySelector("summary");
+  const title = summary.firstChild.textContent;
+  summary.setAttribute("aria-label", (title === plan.name ? title : title + " · " + plan.name) + " · " + status);
+  const gate = details.querySelector(".gear-gate");
+  if (gate) gate.hidden = !locked;
+  for (const input of details.querySelectorAll("input")) {
+    input.disabled = locked;
+    input.checked = !locked && gearJournal.has(plan, input.dataset.field);
+  }
+}
+
+function updatePrepCount() {
+  const boss = bosses[progress.count];
+  if (!boss || byId("journey-view").hidden) return;
+  const owned = boss.gear.filter(([name]) => gearJournal.has(gearJournal.plans.get(name), "owned")).length;
+  byId("prep-owned").textContent = owned + " / " + boss.gear.length + " owned";
+}
+
+function refreshGearChecks() {
+  document.querySelectorAll(".gear-tracker").forEach(updateGearTracker);
+  updatePrepCount();
+}
+
+function renderPrepRoute(boss) {
+  const route = chosenRoute(boss);
+  byId("prep-summon").textContent = boss.summon;
+  byId("prep-route").textContent = route.id === "standard" ? "" : route.label;
+  byId("prep-route").hidden = route.id === "standard";
+  byId("prep-route-note").textContent = route.note;
+  byId("prep-route-note").hidden = !route.note;
+  fillDescriptions(byId("prep-materials"), route.materials);
+}
+
+function renderNextBoss() {
+  const boss = bosses[progress.count];
+  const body = byId("prep-body");
+  const link = byId("next-action");
+  body.hidden = !boss;
+  const previous = bosses[progress.count - 1];
+  byId("prep-stamp").replaceChildren(stamp(boss || previous));
+  byId("prep-title").textContent = boss ? boss.name : "All eleven bosses defeated";
+  byId("prep-act").textContent = boss ? "Before the next boss · Act " + boss.act : "Journey complete";
+  link.href = boss ? bossUrl(boss) : "#boss-grid";
+  link.textContent = boss ? "Open boss guide →" : "Review defeated bosses ↓";
+  if (!boss) return;
+  if (body.dataset.boss !== boss.id) body.querySelector(".prep-materials").open = false;
+  body.dataset.boss = boss.id;
+  renderPrepRoute(boss);
+  byId("prep-gear").replaceChildren(...boss.gear.map(([name, tip]) => gearTracker(name, { title: name, tip })));
+  const [, name, tip] = accessoryCrafts.find(([after]) => after === (previous?.id ?? null));
+  byId("prep-accessory").replaceChildren(gearTracker(name, { title: name, tip }));
+  byId("prep-unlock").textContent = boss.unlock;
+  updatePrepCount();
+}
+
 function renderAccessories() {
   const actIndex = ids.indexOf(selectedBoss.id);
   const all = byId("accessory-scope").value === "all";
@@ -85,7 +178,7 @@ function renderAccessories() {
     const item = element("li");
     item.append(element("strong", "", name));
     if (all) item.append(element("small", "craft-stage", after ? "Act " + bosses[ids.indexOf(after)].act : "Starting gear"));
-    item.append(element("p", "", reason));
+    item.append(element("p", "", reason), gearTracker(name, { title: "Track craft" }));
     return item;
   }));
 }
@@ -191,12 +284,9 @@ function buildJournal() {
 
 function renderProgress() {
   const count = progress.count;
-  const next = bosses[count];
   byId("boss-count").textContent = count + " of " + bosses.length + " defeated";
   byId("boss-progress").value = count;
-  const callToAction = byId("next-action");
-  callToAction.href = next ? bossUrl(next) : "#boss-grid";
-  callToAction.textContent = next ? "Prepare for " + next.name + " →" : "Review defeated bosses ↓";
+  if (!byId("journey-view").hidden) renderNextBoss();
   bosses.forEach((boss, index) => {
     const { link, state, check } = cards.get(boss.id);
     link.dataset.status = index < count ? "done" : index === count ? "next" : "upcoming";
@@ -206,6 +296,7 @@ function renderProgress() {
   });
   if (!byId("mods-view").hidden) renderModPages();
   if (!selectedBoss) return;
+  refreshGearChecks();
   const index = ids.indexOf(selectedBoss.id);
   const ruleLabel = byId("mod-rules").value === "classic" ? "Classic Locks" : "Standard rules";
   byId("boss-mod-status").textContent = (index < count ? "Reached in your journal" : "Preview after victory") + " · " + ruleLabel;
@@ -240,17 +331,21 @@ function renderSummonRoute(boss, route) {
   }
 }
 
-function showSummonPicker(boss) {
-  const routes = summonRoutesFor(boss);
-  const picker = byId("summon-route");
-  byId("route-field").hidden = routes.length === 1;
-  picker.replaceChildren(...routes.map(route => new Option(route.label, route.id)));
+function chosenRoute(boss, routes = summonRoutesFor(boss)) {
   let choice = routeChoices.get(boss.id);
   if (choice === undefined && routes.length > 1) {
     try { choice = localStorage.getItem(routeKeyPrefix + boss.id); }
     catch { /* Keep using the default until the player chooses a route. */ }
   }
-  renderSummonRoute(boss, routes.find(route => route.id === choice) || routes[0]);
+  return routes.find(route => route.id === choice) || routes[0];
+}
+
+function showSummonPicker(boss) {
+  const routes = summonRoutesFor(boss);
+  const picker = byId("summon-route");
+  byId("route-field").hidden = routes.length === 1;
+  picker.replaceChildren(...routes.map(route => new Option(route.label, route.id)));
+  renderSummonRoute(boss, chosenRoute(boss, routes));
 }
 
 function showBoss(boss) {
@@ -272,9 +367,13 @@ function showBoss(boss) {
   byId("class-growth").textContent = "Your class grants +" + damage + "% Minion Damage after this act.";
   byId("gear").replaceChildren(...boss.gear.map(([name, tip]) => {
     const item = element("li");
-    item.append(element("strong", "", name), " — " + tip);
+    item.append(element("strong", "", name), " — " + tip, gearTracker(name));
     return item;
   }));
+  const upgrades = gearPlans.filter(plan => plan.after === boss.id);
+  byId("gear-upgrades").hidden = !upgrades.length;
+  byId("gear-upgrades").open = false;
+  byId("upgrade-trackers").replaceChildren(...upgrades.map(({ name }) => gearTracker(name, { title: name })));
   byId("accessory-scope").value = "act";
   renderAccessories();
   renderBossMods(boss);
@@ -327,6 +426,10 @@ document.querySelector(".skip").addEventListener("click", event => {
 });
 window.addEventListener("hashchange", () => showPage(true));
 window.addEventListener("storage", event => {
+  if (event.key === null || event.key.startsWith(gearKeyPrefix)) {
+    gearJournal.invalidate(event.key);
+    if (event.key !== null) { refreshGearChecks(); return; }
+  }
   if (event.key === null) {
     routeChoices.clear();
     if (selectedBoss) showSummonPicker(selectedBoss);
@@ -334,6 +437,8 @@ window.addEventListener("storage", event => {
     const id = event.key.slice(routeKeyPrefix.length);
     routeChoices.delete(id);
     if (selectedBoss?.id === id) showSummonPicker(selectedBoss);
+    const next = bosses[progress.count];
+    if (!byId("journey-view").hidden && next?.id === id) renderPrepRoute(next);
     return;
   }
   if (event.key === rulesKey || event.key === null) {
@@ -344,6 +449,15 @@ window.addEventListener("storage", event => {
   if (event.key !== saveKey && event.key !== null) return;
   restore();
   renderProgress();
+});
+byId("main").addEventListener("change", event => {
+  const input = event.target;
+  const details = input.closest(".gear-tracker");
+  if (!details || !input.matches("input[data-field]")) return;
+  const plan = gearJournal.plans.get(details.dataset.gear);
+  const saved = gearJournal.set(plan, input.dataset.field, input.checked, progress.count);
+  if (saved === false) byId("notice").textContent = "Gear checks are saved for this visit only.";
+  refreshGearChecks();
 });
 byId("summon-route").addEventListener("change", event => {
   if (!selectedBoss) return;
