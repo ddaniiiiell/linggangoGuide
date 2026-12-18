@@ -128,6 +128,10 @@ function updateGearTracker(details) {
   for (const input of details.querySelectorAll("input")) {
     input.disabled = locked;
     input.checked = !locked && gearJournal.has(plan, input.dataset.field);
+    const amount = locked || input.checked || input.dataset.field === "owned" ? 0 : gearJournal.reserved(plan, input.dataset.field);
+    input.indeterminate = amount > 0;
+    input.title = amount ? amount + " set aside" : "";
+    input.parentElement.dataset.partial = input.title;
   }
 }
 
@@ -233,6 +237,7 @@ function refreshAccessorySelections() {
   if (!byId("journey-view").hidden) {
     renderAccessoryChoices();
     renderTrackedAccessories();
+    renderSharedMaterials();
   }
 }
 
@@ -336,7 +341,7 @@ function renderBossMods(boss) {
     groups.push(details);
   }
   byId("boss-mods").replaceChildren(...groups);
-  if (!groups.length) byId("boss-mods").append(element("p", "field-note", "No new milestone for AE2, Mekanism or Goety at this act."));
+  if (!groups.length) byId("boss-mods").append(element("p", "field-note", "No new mod milestones at this act."));
 }
 
 function renderModPages() {
@@ -348,18 +353,27 @@ function renderModPages() {
   byId("mods-intro").textContent = mod ? mod.intro : "Follow a mod from its first useful craft to the upgrades your boss victories open.";
   byId("mod-run-progress").textContent = byId("boss-count").textContent + " · Matches the victories in your boss journal.";
   const content = byId("mod-content");
+  const openProjects = new Set(content.dataset.guide === mod?.id
+    ? [...content.querySelectorAll(".workshop-project[open] > summary")].map(summary => summary.textContent) : []);
+  content.dataset.guide = mod?.id || "";
   content.replaceChildren();
   if (!mod) {
     const grid = element("div", "mod-grid");
     for (const guide of modGuides) {
-      const card = guideLink("", "#mod/" + guide.id, "mod-card");
+      const card = element("article", "mod-card");
+      const link = guideLink("", "#mod/" + guide.id, "mod-open");
       const available = guide.steps.filter(step => ids.indexOf(stageAfter(step, classic)) < progress.count).length;
-      card.append(element("span", "eyebrow", available + " of " + guide.steps.length + " milestones available"),
+      link.append(element("span", "eyebrow", available + " of " + guide.steps.length + " milestones available"),
         element("h2", "", guide.name), element("p", "", guide.intro), element("span", "guide-link", "Open guide →"));
+      card.append(link, followControl(guide));
       grid.append(card);
     }
     content.append(grid);
     return;
+  }
+  content.append(followControl(mod), modProjects(mod), element("h2", "timeline-heading", "Progression"));
+  for (const project of content.querySelectorAll(".workshop-project")) {
+    project.open = openProjects.has(project.querySelector("summary").textContent);
   }
   const timeline = element("ol", "mod-timeline");
   const ordered = [...mod.steps].sort((a, b) => ids.indexOf(stageAfter(a, classic)) - ids.indexOf(stageAfter(b, classic)));
@@ -414,7 +428,10 @@ function renderProgress() {
   const count = progress.count;
   byId("boss-count").textContent = count + " of " + bosses.length + " defeated";
   byId("boss-progress").value = count;
-  if (!byId("journey-view").hidden) renderNextBoss();
+  if (!byId("journey-view").hidden) {
+    renderNextBoss();
+    renderFollowedMods();
+  }
   bosses.forEach((boss, index) => {
     const { link, state, check } = cards.get(boss.id);
     link.dataset.status = index < count ? "done" : index === count ? "next" : "upcoming";
@@ -577,6 +594,17 @@ document.querySelector(".skip").addEventListener("click", event => {
 });
 window.addEventListener("hashchange", () => showPage(true));
 window.addEventListener("storage", event => {
+  if (event.key?.startsWith(followPrefix) || event.key === futureCraftsKey) {
+    gearJournal.invalidate(event.key);
+    for (const input of document.querySelectorAll("input[data-follow]")) {
+      input.checked = gearJournal.readCheck(followPrefix + input.dataset.follow);
+    }
+    if (!byId("journey-view").hidden) {
+      if (event.key === futureCraftsKey) renderSharedMaterials();
+      else renderFollowedMods();
+    }
+    return;
+  }
   if (event.key === null || event.key.startsWith(gearKeyPrefix)) {
     gearJournal.invalidate(event.key);
     if (event.key === null || event.key === hideOwnedKey || event.key.endsWith("/tracked")) {
@@ -585,6 +613,7 @@ window.addEventListener("storage", event => {
     }
     if (event.key !== null) {
       if (event.key.endsWith("/owned")) refreshOwnership();
+      else if (!byId("journey-view").hidden) renderSharedMaterials();
       refreshGearChecks();
       return;
     }
@@ -611,13 +640,23 @@ window.addEventListener("storage", event => {
 });
 byId("main").addEventListener("change", event => {
   const input = event.target;
+  if (input.dataset.follow) {
+    const saved = gearJournal.writeCheck(followPrefix + input.dataset.follow, input.checked);
+    byId("notice").textContent = saved ? "" : "Followed mods are saved for this visit only.";
+    return;
+  }
   const details = input.closest(".gear-tracker");
   if (!details || !input.matches("input[data-field]")) return;
   const plan = gearJournal.plans.get(details.dataset.gear);
   const saved = gearJournal.set(plan, input.dataset.field, input.checked, progress.count);
   if (saved === false) byId("notice").textContent = "Gear checks are saved for this visit only.";
   if (plan.accessory && input.dataset.field === "owned") refreshOwnership();
+  else if (plan.accessory && !byId("journey-view").hidden) renderSharedMaterials();
   refreshGearChecks();
+});
+byId("include-future").addEventListener("change", event => {
+  if (!gearJournal.writeCheck(futureCraftsKey, event.target.checked)) byId("notice").textContent = "This preference is saved for this visit only.";
+  renderSharedMaterials();
 });
 byId("hide-owned").addEventListener("change", event => {
   if (!gearJournal.setHideOwned(event.target.checked)) {

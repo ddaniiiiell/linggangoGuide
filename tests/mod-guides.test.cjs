@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const bosses = require("../bosses.js");
 const crafts = require("../accessories.js");
-const { modGuides, stageAfter } = require("../mod-guides.js");
+const { modGuides, stageAfter, followedMilestones } = require("../mod-guides.js");
 
 const ids = bosses.map(boss => boss.id);
 const ae2 = modGuides.find(mod => mod.id === "ae2");
@@ -19,15 +19,31 @@ test("every boss has ranked craft options and every craft has a valid material m
   }
 });
 
-test("all three mod guides link to reachable boss milestones in both rulesets", () => {
-  assert.deepEqual(modGuides.map(mod => mod.id), ["ae2", "mekanism", "goety"]);
+test("each mod guide has gameplay tips and reachable milestones in both rulesets", () => {
+  assert.deepEqual(modGuides.map(mod => mod.id), ["ae2", "mekanism", "goety", "ars"]);
   for (const guide of modGuides) {
+    assert.ok(guide.tips.length >= 2 && guide.tips.every(([title, tip]) => title && tip));
     for (const classic of [true, false]) {
       const gates = guide.steps.map(step => stageAfter(step, classic));
       assert.ok(gates.includes(null));
       assert.ok(gates.every(gate => gate === null || ids.includes(gate)));
     }
     assert.ok(guide.steps.every(step => step.title && step.tip));
+  }
+});
+
+test("following Ars reflects the crossbow gate, the next book and undoing a victory", () => {
+  const ars = modGuides.find(mod => mod.id === "ars");
+  const before = followedMilestones(ars, ids, 2, false);
+  const after = followedMilestones(ars, ids, 3, false);
+  assert.equal(before.next, 3);
+  assert.ok(before.upcoming.some(step => step.title.includes("crossbow")));
+  assert.deepEqual(before.upcoming, after.available);
+  assert.equal(after.next, 4);
+  assert.ok(after.upcoming.some(step => step.title.includes("Mage’s Spell Book")));
+  assert.equal(followedMilestones(ars, ids, 11, true).upcoming.length, 0);
+  for (const classic of [false, true]) {
+    assert.equal(followedMilestones(ars, ids, 0, classic).available.some(s => s.title.includes("Apparatus")), !classic);
   }
 });
 

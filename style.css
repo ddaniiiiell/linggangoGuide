@@ -187,9 +187,36 @@ h1[tabindex="-1"]:focus { outline: none; }
 .mod-page .back-link { display: inline-block; margin-bottom: 1.2rem; }
 .mod-page h1 { margin-bottom: .6rem; }
 .mod-page .intro { max-width: 65ch; font-size: 1rem; }
-.mod-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 1rem; }
+.mod-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 1rem; }
 .mod-card, .milestone { border: 1px solid var(--line); border-radius: 6px; padding: 1.15rem; background: var(--paper); }
 .mod-card { display: flex; flex-direction: column; text-decoration: none; }
+.mod-open { display: flex; flex: 1; flex-direction: column; text-decoration: none; }
+.mod-card .follow-control { margin-top: .6rem; }
+.follow-control { color: var(--green); }
+.mod-projects { display: grid; gap: .5rem; margin: .85rem 0 1.5rem; }
+.workshop-project { border: 1px solid var(--line); background: var(--paper); border-radius: 5px; padding-inline: 1rem; }
+.workshop-project > summary { padding-block: .7rem; font-weight: 650; color: var(--green); }
+.workshop-project ol { padding-left: 1.45rem; }
+.workshop-project li, .workshop-project dd { margin: .2rem 0 .7rem; color: var(--detail); }
+.workshop-project dt { font-weight: 650; }
+.timeline-heading { font-size: 1.4rem; }
+.prep-workshop { border-top: 1px solid var(--line); padding: .85rem clamp(1rem, 2vw, 1.5rem); }
+.prep-workshop h3, .prep-workshop > summary { font: bold 1.15rem var(--serif); margin: 0; }
+.prep-workshop > summary { color: var(--green); }
+.prep-workshop .guide-link { margin: 0; }
+.prep-workshop .field-note { margin: .4rem 0; }
+#shared-count { font: .76rem var(--mono); color: var(--muted); }
+.supply-group h4 { margin: 1rem 0 .35rem; color: var(--green); }
+.supply-row { border-top: 1px solid var(--soft-line); padding: .45rem 0; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: .75rem; }
+.supply-row summary { padding-block: .35rem; font-size: .9rem; }
+.supply-balance { display: inline-block; margin-left: .55rem; color: var(--muted); font-size: .78rem; }
+.supply-row ul { padding-left: 1.3rem; margin: .3rem 0; font-size: .85rem; }
+.stock-label { display: flex; align-items: center; gap: .4rem; font-size: .78rem; color: var(--detail); }
+.stock-label input { width: 4.3rem; padding: .38rem; font: inherit; border: 1px solid var(--active-line); background: var(--paper); color: var(--ink); border-radius: 4px; }
+.stock-total { white-space: nowrap; }
+.gear-check[data-partial]:not([data-partial=""])::after { content: attr(data-partial); font-size: .75rem; color: var(--muted); }
+.followed-mod { margin-top: .7rem; padding-top: .55rem; border-top: 1px solid var(--soft-line); }
+.followed-mod p { margin: .2rem 0; font-size: .88rem; }
 .mod-card .eyebrow, .milestone .eyebrow { color: var(--green); font-size: .65rem; }
 .mod-card h2, .milestone h2 { font-size: 1.4rem; margin: .25rem 0; }
 .mod-card .guide-link { margin-top: auto; padding-top: .8rem; }
@@ -257,6 +284,9 @@ h1[tabindex="-1"]:focus { outline: none; }
   .hero { min-height: 260px; }
 }
 @media (max-width: 650px) {
+  .supply-row { grid-template-columns: minmax(0,1fr); gap: .2rem; }
+  .stock-label input { min-height: 40px; }
+  .supply-row summary, .prep-workshop > summary { min-height: 40px; align-content: center; }
   .boss-sections { width: 100%; }
   .boss-sections a { flex: 1; min-height: 44px; padding-inline: .4rem; }
   .craft-head h3 { flex-basis: 8rem; }

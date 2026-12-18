@@ -20,9 +20,9 @@ The next-boss prep card follows your next undefeated Keeper and saved summon rou
 
 Expand any tracked item to check off the quantities you have set aside for that craft. A complete checklist gives **Ready to craft**. Mark the item owned once you have it. Armor quantities cover the full set, and drop-only gear lists its hunt. Checks are manual, per item and saved in this browser. The same item shares its state on every page. Undoing a prerequisite victory locks that gear again and preserves its checks for when you reach the tier again.
 
-## Still planned
+**Shared materials** adds up the ingredients for tracked, unowned accessories. Enter the total you have set aside for those crafts. The journal allocates each unit to one recipe, starting with the highest-ranked craft, and keeps existing allocations when you add more. The individual checklists share those quantities. Future crafts can be previewed until their boss gate opens. Ritual setups are listed once.
 
-- Followed mods so you can highlight the unlocks you care about.
+Use **Follow on prep card** in any mod guide to show the most recently available milestones and the next unlock on your home page. AE2, Mekanism, Goety and Ars Nouveau each have gameplay tips. The Ars guide includes a mining crossbow walkthrough and a boss-by-boss mining tool reference.
 
 ## Content references
 
@@ -37,6 +37,7 @@ The journal targets [Linggango 6.6.9](https://www.curseforge.com/minecraft/modpa
 | Bag drops and encounter tactics | `config/armageddon_jei/treasurebags/`, `kubejs/data/linggango/death_tips/armageddon/` |
 | Summonity unlock tiers, damage, slot costs and effects | `kubejs/server_scripts/progression_lock/tags.js`, `config/summonity-common.toml`, Summonity 0.1.7.1 item and entity classes and tooltips, `config/linggango/changelog.md` |
 | Standard and Classic mod gates, optional quest chapters | `kubejs/data/linggango_tweaks/tags/items/gated/`, `gated_classic/` alongside it, and `config/linggango_tweaks-common.toml` |
+| Ars spellbooks, glyphs, crossbow and mining tools | `kubejs/data/ars_nouveau/recipes/`, `config/ars_nouveau/`, installed Ars Nouveau 4.12.7 recipes, Worn Notebook and SpellCrossbow, Mekanism Tools and Armageddon paxel recipes and tool tags |
 | Modded token routes, QIO and AE2 Things overrides | `kubejs/data/linggango_integration/recipes/38_summon_routes/` and `kubejs/server_scripts/mods/{mekanism,ae2}/recipes.js` |
 | Accessory recipes, drops and effects | Installed Armageddon 3.3.0b, Summonity 0.1.7.1, Terramity 0.9.8 and Goety 2.5.60.2 recipe, item, biome and language data, pack recipe overrides and Armageddon treasure bag tables |
 

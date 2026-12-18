@@ -5,17 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f4ec">
   <title>Boss journal · Linggango Field Guide</title>
-  <link rel="stylesheet" href="style.css?v=journal-4">
+  <link rel="stylesheet" href="style.css?v=workshop-1">
   <script src="theme.js"></script>
   <script defer src="guide-data.js?v=2"></script>
   <script defer src="bosses.js?v=2"></script>
   <script defer src="summon-routes.js?v=2"></script>
   <script defer src="accessories.js?v=2"></script>
   <script defer src="gear-plans.js?v=2"></script>
-  <script defer src="gear-tracker.js?v=accessory-journal-3"></script>
-  <script defer src="mod-guides.js?v=2"></script>
+  <script defer src="gear-tracker.js?v=workshop-1"></script>
+  <script defer src="materials.js"></script>
+  <script defer src="mod-guides.js?v=workshop-1"></script>
+  <script defer src="workshop-ui.js"></script>
   <script defer src="progress.js"></script>
-  <script defer src="app.js?v=journal-4"></script>
+  <script defer src="app.js?v=workshop-1"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to guide</a>
@@ -62,6 +64,16 @@
             <label class="field-select">Show <select id="accessory-stage"><option value="unfinished">Unfinished from defeated bosses</option></select></label>
             <div id="accessory-choices"></div>
           </details>
+        </section>
+        <details id="shared-materials" class="prep-workshop">
+          <summary>Shared materials <span id="shared-count"></span></summary>
+          <p class="field-note">Set aside supplies across your tracked, unowned accessories. Open a material to see how much each craft gets.</p>
+          <label class="accessory-check"><input type="checkbox" id="include-future"> Include future crafts for planning</label>
+          <div id="shared-list"></div>
+        </details>
+        <section class="prep-workshop" aria-labelledby="followed-heading">
+          <div class="tracked-head"><h3 id="followed-heading">Followed mods</h3><a class="guide-link" href="#mods">Choose mods →</a></div>
+          <div id="followed-feed"></div>
         </section>
       </section>
       <div class="journal-heading"><div><p class="eyebrow russet">The Path</p><h2 id="journey-title" tabindex="-1">Boss encounters</h2></div>

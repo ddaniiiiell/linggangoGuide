@@ -32,9 +32,13 @@ class GearJournal {
   }
 
   readCheck(key) {
+    return this.readValue(key) === "1";
+  }
+
+  readValue(key) {
     if (!this.marks.has(key)) {
-      let marked = false;
-      try { marked = this.getStorage().getItem(key) === "1"; }
+      let marked = null;
+      try { marked = this.getStorage().getItem(key); }
       catch { /* Use in-memory checks for this visit. */ }
       this.marks.set(key, marked);
     }
@@ -49,12 +53,32 @@ class GearJournal {
   }
 
   writeCheck(key, checked) {
-    this.marks.set(key, checked);
+    return this.writeValue(key, checked ? "1" : null);
+  }
+
+  writeValue(key, value) {
+    this.marks.set(key, value);
     try {
-      if (checked) this.getStorage().setItem(key, "1");
+      if (value !== null) this.getStorage().setItem(key, value);
       else this.getStorage().removeItem(key);
       return true;
     } catch { return false; }
+  }
+
+  reserved(plan, field) {
+    const limit = parseInt(field, 10) || 1;
+    const value = this.readValue(gearKeyPrefix + plan.id + "/" + field);
+    if (value === "1") return limit;
+    const match = /^qty:(\d+)$/.exec(value);
+    return match ? Math.min(Number(match[1]), limit - 1) : 0;
+  }
+
+  reserve(plan, field, amount, defeatedCount) {
+    if (plan.required > defeatedCount || !plan.needs.includes(field)) return;
+    const limit = parseInt(field, 10) || 1;
+    if (!Number.isInteger(amount) || amount < 0 || amount > limit) return;
+    if (amount === 0 || amount === limit) return this.set(plan, field, amount === limit, defeatedCount);
+    return this.writeValue(gearKeyPrefix + plan.id + "/" + field, "qty:" + amount);
   }
 
   unfinishedBossAccessories(defeatedCount) {
@@ -74,7 +98,7 @@ class GearJournal {
     if (defeatedCount < plan.required) return "Locked";
     if (this.has(plan, "owned")) return "Owned";
     const gathered = plan.needs.filter(need => this.has(plan, need)).length;
-    if (!gathered) return "Unlocked";
+    if (!gathered) return plan.needs.some(need => this.reserved(plan, need)) ? "Gathering supplies" : "Unlocked";
     return gathered === plan.needs.length ? "Ready to craft" : "Gathering " + gathered + "/" + plan.needs.length;
   }
 
