@@ -77,8 +77,16 @@ function buildJournal() {
     const arrow = element("span", "tile-arrow", "→");
     arrow.setAttribute("aria-hidden", "true");
     link.append(stamp(boss), copy, arrow);
-    cards.set(boss.id, { link, state });
-    byId("boss-grid").append(link);
+    const check = element("input");
+    check.type = "checkbox";
+    check.setAttribute("aria-label", boss.name + " defeated");
+    check.addEventListener("change", () => changeDefeat(boss, check.checked));
+    const label = element("label", "tile-check");
+    label.append(check, "Defeated");
+    const card = element("div", "boss-card");
+    card.append(link, label);
+    cards.set(boss.id, { link, state, check });
+    byId("boss-grid").append(card);
   }
   for (const note of notes) {
     const card = element("article", "note-card");
@@ -96,19 +104,29 @@ function renderProgress() {
   callToAction.href = next ? bossUrl(next) : "#boss-grid";
   callToAction.textContent = next ? "Prepare for " + next.name + " →" : "Review defeated bosses ↓";
   bosses.forEach((boss, index) => {
-    const { link, state } = cards.get(boss.id);
+    const { link, state, check } = cards.get(boss.id);
     link.dataset.status = index < count ? "done" : index === count ? "next" : "upcoming";
-    state.textContent = index < count ? "✓ Defeated" : index === count ? "Up next" : "Upcoming";
+    state.textContent = index < count ? "Complete" : index === count ? "Up next" : "Upcoming";
+    check.checked = index < count;
+    check.disabled = index > count || index < count - 1;
   });
   if (!selectedBoss) return;
   const index = ids.indexOf(selectedBoss.id);
   const action = byId("defeat-action");
-  action.disabled = index > count || index < count - 1;
+  action.disabled = cards.get(selectedBoss.id).check.disabled;
   action.dataset.action = index >= count ? "record" : "undo";
   action.textContent = index >= count ? "Mark defeated" : index === count - 1 ? "Undo defeat" : "✓ Defeated";
   byId("defeat-hint").textContent = index > count
     ? "Record " + bosses[index - 1].name + " first."
     : index < count - 1 ? "Undo later victories first to change this one." : "";
+}
+
+function fillDescriptions(list, rows) {
+  list.replaceChildren(...rows.map(([name, description]) => {
+    const pair = element("div");
+    pair.append(element("dt", "", name), element("dd", "", description));
+    return pair;
+  }));
 }
 
 function showBoss(boss) {
@@ -120,12 +138,19 @@ function showBoss(boss) {
   byId("entry-subtitle").hidden = !boss.title;
   byId("summon-name").textContent = boss.summon;
   byId("summon-note").textContent = boss.sourceNote || "Gather one set for a summon.";
-  byId("materials").replaceChildren(...boss.materials.map(([name, source]) => {
-    const pair = element("div");
-    pair.append(element("dt", "", name), element("dd", "", source));
-    return pair;
-  }));
+  fillDescriptions(byId("materials"), boss.materials);
+  const souls = byId("soul-comparison");
+  souls.hidden = !boss.souls;
+  souls.open = false;
+  if (boss.souls) {
+    byId("soul-baseline").textContent = boss.souls.baseline;
+    fillDescriptions(byId("soul-options"), boss.souls.options);
+  }
   byId("unlocks").textContent = boss.unlock;
+  byId("staff-verdict").textContent = boss.staffAdvice;
+  byId("staff-comparison").hidden = !boss.staffs;
+  byId("staff-comparison").open = false;
+  fillDescriptions(byId("staff-options"), boss.staffs || []);
   // Each listed Keeper adds 6% of the class's base +25% bonus.
   const damage = 25 + (index + 1) * 1.5;
   byId("class-growth").textContent = "Your class grants +" + damage + "% Minion Damage after this act.";
@@ -135,6 +160,11 @@ function showBoss(boss) {
     return item;
   }));
   const next = bosses[index + 1];
+  const previous = bosses[index - 1];
+  const back = byId("prev-boss");
+  back.hidden = !previous;
+  back.textContent = previous ? "← Previous · " + previous.name : "";
+  back.href = previous ? bossUrl(previous) : "#journey";
   byId("next-boss").textContent = next ? "Scout " + next.name + " →" : "Back to all bosses →";
   byId("next-boss").href = next ? bossUrl(next) : "#journey";
 }
@@ -174,16 +204,18 @@ window.addEventListener("storage", event => {
   renderProgress();
 });
 byId("defeat-action").addEventListener("click", () => {
-  if (!selectedBoss) return;
-  const marking = byId("defeat-action").dataset.action === "record";
+  if (selectedBoss) changeDefeat(selectedBoss, byId("defeat-action").dataset.action === "record");
+});
+
+function changeDefeat(boss, marking) {
   if (storageAvailable) restore();
-  if (progress.setChecked(selectedBoss.id, marking)) {
+  if (progress.setChecked(boss.id, marking)) {
     if (storageAvailable) {
       try { localStorage.setItem(saveKey, JSON.stringify(progress.snapshot())); }
       catch { storageAvailable = false; }
     }
-    byId("notice").textContent = selectedBoss.name + (marking ? " marked defeated." : " defeat undone.")
+    byId("notice").textContent = boss.name + (marking ? " marked defeated." : " defeat undone.")
       + (storageAvailable ? "" : " Progress is available for this visit only.");
   }
   renderProgress();
-});
+}

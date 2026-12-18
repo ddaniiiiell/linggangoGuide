@@ -59,3 +59,23 @@ test("each of the eleven acts has one reachable entry with all three guide secti
     assert.ok(boss.gear.length >= 2 && boss.gear.every(([item, reason]) => item && reason));
   }
 });
+
+test("the eight soul recipes compare every eligible fight and identify the pick in the material list", () => {
+  const options = bosses.filter(boss => boss.souls);
+  assert.equal(options.length, 8);
+  const names = options.flatMap(boss => boss.souls.options.map(([name]) => name));
+  assert.equal(names.length, 33);
+  assert.equal(new Set(names).size, 33);
+  for (const boss of options) {
+    const [pick] = boss.souls.options[0];
+    assert.ok(boss.materials.some(([item, source]) => item.includes("Boss Soul") && source.includes(pick)), boss.name);
+  }
+});
+
+test("each act offers staff advice and only the nine staff unlock tiers offer a comparison", () => {
+  const counts = [1, 2, 2, 4, 4, 1, 1, 0, 1, 4, 0];
+  for (const [i, boss] of bosses.entries()) {
+    assert.ok(boss.staffAdvice, boss.name);
+    assert.equal(boss.staffs?.length ?? 0, counts[i], boss.name);
+  }
+});

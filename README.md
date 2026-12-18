@@ -8,7 +8,7 @@ Open `index.html` in a browser or run `python3 -m http.server 8000 --bind 127.0.
 
 ## Run progress
 
-All eleven entries are readable from the start. Only the next boss in act order can be marked defeated. The most recent defeat can be undone. The journal reuses confirmed Iron Colossus and Goblin Lord kills from the original eight-step checklist on the same browser and origin.
+All eleven entries are readable from the start. The journal cards and individual entries share the same defeat controls. Only the next boss in act order can be marked defeated, and the most recent defeat can be undone. Previous and Scout links let you browse freely. The journal reuses confirmed Iron Colossus and Goblin Lord kills from the original eight-step checklist on the same browser and origin.
 
 The local storage key `linggango.puppeteer.6.6.9.defeated-bosses.v1` holds the ordered array of defeated boss IDs. Future mod guides can use those IDs as unlock requirements. Blocked storage falls back to progress for the current visit.
 
@@ -21,12 +21,15 @@ The journal targets [Linggango 6.6.9](https://www.curseforge.com/minecraft/modpa
 | Acts I–XI and Keeper tiers | `kubejs/assets/customtextures/textures/act_*_title.png`, `config/armageddon_mod_keeper_config.toml` |
 | Puppeteer bonuses and milestone scaling | `config/class_enhancement/classes/puppeteer.json`, `config/class_enhancement-common.toml` |
 | Summon materials and soul eligibility | `kubejs/data/armageddon_mod/recipes/`, `kubejs/data/linggango_tweaks/soul_bosses/`, Armageddon 3.3.0b recipe data |
+| Boss resistances and ranged damage limits | `kubejs/data/linggango_tweaks/tags/entity_types/`, `config/cataclysm.toml` |
 | Bag drops and encounter tactics | `config/armageddon_jei/treasurebags/`, `kubejs/data/linggango/death_tips/armageddon/` |
-| Summonity unlock tiers, gear effects and cross-mod interactions | `kubejs/server_scripts/progression_lock/tags.js`, `config/summonity-common.toml`, Summonity 0.1.7.1 item data, `config/linggango/changelog.md` |
+| Summonity unlock tiers, damage, slot costs and effects | `kubejs/server_scripts/progression_lock/tags.js`, `config/summonity-common.toml`, Summonity 0.1.7.1 item and entity classes and tooltips, `config/linggango/changelog.md` |
 
-Each entry gives one complete ingredient set and one eligible soul source where relevant. JEI contains alternative recipes. The Ender Dragon supplies tears for Act VI, and the Bringer of Doom supplies the Sigil for Act VIII. Gear picks prioritize equipment from tiers available before the selected act, with separate farming needed for rare drops. The class damage figure is the base +25% Minion Damage bonus scaled by the configured 6% growth per Keeper.
+The eight tokens with a soul slot cover 33 eligible bosses. Each comparison favors a solo Puppeteer using the previous act’s gear. Base health and armor come from the installed pack. The recommendations weigh how often summons can reach a target, exposure to return attacks, shield phases, healing and travel gates. The Strange Coin also accepts a Mystical Agriculture Inferium Ingot. The Ender Dragon supplies tears for Act VI, and the Bringer of Doom supplies the Sigil for Act VIII.
 
-The [pack boss-location reference](https://wiki.vonix.network/quest-linggango-bosses/) and the [Frosted Prison entry](https://lendercataclysm.wiki.gg/wiki/Frosted_Prison) provide additional location details.
+Staff comparisons use the staff’s configured base damage and the minion’s attack cooldown. Summoning-item use cooldowns measure recasting. Armor, movement, attack animations, multiple projectiles, slot use and whip effects affect actual fight results. The rankings are estimates without in-game timing trials. The class damage figure is the base +25% Minion Damage bonus scaled by the configured 6% growth per Keeper.
+
+Additional encounter references include the [pack boss locations](https://wiki.vonix.network/quest-linggango-bosses/), [soul rewards](https://wiki.vonix.network/wiki/linggango-boss-souls/), [Dune Sentinel](https://www.minecraft-guides.com/mod/legendary-monsters/wiki/dune-sentinel/), [Ancient Guardian](https://www.minecraft-guides.com/mod/legendary-monsters/wiki/ancient-guardian/), [Void Blossom](https://www.minecraft-guides.com/mod/bosses-of-mass-destruction/wiki/void-blossom/), and [Obsidilith](https://www.minecraft-guides.com/mod/bosses-of-mass-destruction/wiki/obsidilith/).
 
 ## Editing and testing
 

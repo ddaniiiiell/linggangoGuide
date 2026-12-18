@@ -36,6 +36,7 @@
       <div class="journal-heading"><div><p class="eyebrow russet">The Path</p><h2 id="journey-title">Boss encounters</h2></div>
         <div class="journal-progress"><span id="boss-count">0 of 11 defeated</span><progress id="boss-progress" value="0" max="11" aria-labelledby="boss-count"></progress></div>
       </div>
+      <p class="journal-tip">Check off bosses in act order. Uncheck your latest victory to undo it.</p>
       <div id="boss-grid"></div>
     </section>
     <article id="boss-view" class="entry" aria-labelledby="entry-name" hidden>
@@ -45,14 +46,29 @@
       <div class="entry-layout">
         <section class="entry-card materials"><p class="eyebrow">Summoning materials</p><h2 id="summon-name"></h2>
           <p id="summon-note"></p><dl id="materials"></dl>
+          <details id="soul-comparison" class="comparison" hidden>
+            <summary>Compare eligible soul bosses</summary>
+            <p id="soul-baseline"></p><dl id="soul-options"></dl>
+            <p class="comparison-note">These picks assume a solo Puppeteer with gear from the previous act. Land a whip hit yourself for soul credit. Boss traits and your loadout can change the easiest fight.</p>
+          </details>
         </section>
         <div class="entry-side">
-          <section class="entry-card unlocks"><h2>Puppeteer unlocks</h2><p id="unlocks"></p><p id="class-growth"></p></section>
+          <section class="entry-card unlocks"><h2>Puppeteer unlocks</h2><p id="unlocks"></p>
+            <p id="staff-verdict"></p>
+            <details id="staff-comparison" class="comparison" hidden>
+              <summary>Compare staff upgrades</summary>
+              <dl id="staff-options"></dl>
+              <p class="comparison-note">Values are base damage and minion attack cooldowns from pack 6.6.9. At normal speed, 20 ticks is one second. Time spent chasing, missed hits and boss defenses affect damage in a fight.</p>
+            </details>
+            <p id="class-growth"></p></section>
           <section class="entry-card"><h2>Gear to bring</h2><ul id="gear"></ul></section>
         </div>
       </div>
       <div class="entry-actions"><div><button type="button" id="defeat-action"></button><p id="defeat-hint"></p></div>
-        <a id="next-boss" class="side-link" href="#journey"></a></div>
+        <div class="scout-links" role="navigation" aria-label="Boss entries">
+          <a id="prev-boss" class="side-link" href="#journey" hidden></a>
+          <a id="next-boss" class="side-link" href="#journey"></a>
+        </div></div>
     </article>
     <section id="handbook-view" class="journal" aria-labelledby="handbook-title" hidden>
       <p class="eyebrow russet">Puppeteer class</p><h1 id="handbook-title" tabindex="-1">Class handbook</h1>
