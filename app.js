@@ -3,6 +3,8 @@
 const saveKey = "linggango.puppeteer.6.6.9.defeated-bosses.v1";
 const openingKey = "linggango.puppeteer.6.6.9.opening.v1";
 const rulesKey = "linggango.guide.world-rules";
+const routeKeyPrefix = "linggango.puppeteer.6.6.9.summon-route.v1.";
+const routeChoices = new Map();
 const ids = bosses.map(boss => boss.id);
 const byId = id => document.getElementById(id);
 const cards = new Map();
@@ -224,6 +226,33 @@ function fillDescriptions(list, rows) {
   }));
 }
 
+function renderSummonRoute(boss, route) {
+  byId("summon-route").value = route.id;
+  byId("summon-note").textContent = route.note;
+  byId("summon-note").hidden = !route.note;
+  fillDescriptions(byId("materials"), route.materials);
+  const souls = byId("soul-comparison");
+  souls.hidden = route.id !== "boss-soul";
+  souls.open = false;
+  if (!souls.hidden) {
+    byId("soul-baseline").textContent = boss.souls.baseline;
+    fillDescriptions(byId("soul-options"), boss.souls.options);
+  }
+}
+
+function showSummonPicker(boss) {
+  const routes = summonRoutesFor(boss);
+  const picker = byId("summon-route");
+  byId("route-field").hidden = routes.length === 1;
+  picker.replaceChildren(...routes.map(route => new Option(route.label, route.id)));
+  let choice = routeChoices.get(boss.id);
+  if (choice === undefined && routes.length > 1) {
+    try { choice = localStorage.getItem(routeKeyPrefix + boss.id); }
+    catch { /* Keep using the default until the player chooses a route. */ }
+  }
+  renderSummonRoute(boss, routes.find(route => route.id === choice) || routes[0]);
+}
+
 function showBoss(boss) {
   const index = ids.indexOf(boss.id);
   byId("entry-stamp").replaceChildren(stamp(boss));
@@ -232,15 +261,7 @@ function showBoss(boss) {
   byId("entry-subtitle").textContent = boss.title || "";
   byId("entry-subtitle").hidden = !boss.title;
   byId("summon-name").textContent = boss.summon;
-  byId("summon-note").textContent = boss.sourceNote || "Gather one set for a summon.";
-  fillDescriptions(byId("materials"), boss.materials);
-  const souls = byId("soul-comparison");
-  souls.hidden = !boss.souls;
-  souls.open = false;
-  if (boss.souls) {
-    byId("soul-baseline").textContent = boss.souls.baseline;
-    fillDescriptions(byId("soul-options"), boss.souls.options);
-  }
+  showSummonPicker(boss);
   byId("unlocks").textContent = boss.unlock;
   byId("staff-verdict").textContent = boss.staffAdvice;
   byId("staff-comparison").hidden = !boss.staffs;
@@ -306,6 +327,15 @@ document.querySelector(".skip").addEventListener("click", event => {
 });
 window.addEventListener("hashchange", () => showPage(true));
 window.addEventListener("storage", event => {
+  if (event.key === null) {
+    routeChoices.clear();
+    if (selectedBoss) showSummonPicker(selectedBoss);
+  } else if (event.key.startsWith(routeKeyPrefix)) {
+    const id = event.key.slice(routeKeyPrefix.length);
+    routeChoices.delete(id);
+    if (selectedBoss?.id === id) showSummonPicker(selectedBoss);
+    return;
+  }
   if (event.key === rulesKey || event.key === null) {
     loadWorldRules();
     if (selectedBoss) renderBossMods(selectedBoss);
@@ -314,6 +344,15 @@ window.addEventListener("storage", event => {
   if (event.key !== saveKey && event.key !== null) return;
   restore();
   renderProgress();
+});
+byId("summon-route").addEventListener("change", event => {
+  if (!selectedBoss) return;
+  const route = summonRoutesFor(selectedBoss).find(option => option.id === event.target.value);
+  if (!route) return;
+  routeChoices.set(selectedBoss.id, route.id);
+  try { localStorage.setItem(routeKeyPrefix + selectedBoss.id, route.id); }
+  catch { byId("notice").textContent = "Your summon route is saved for this visit only."; }
+  renderSummonRoute(selectedBoss, route);
 });
 byId("accessory-scope").addEventListener("change", renderAccessories);
 byId("mod-rules").addEventListener("change", () => {

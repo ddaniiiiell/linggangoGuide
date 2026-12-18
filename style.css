@@ -161,6 +161,9 @@ h1[tabindex="-1"]:focus { outline: none; }
 .field-note { margin: .55rem 0 .8rem; }
 .field-select { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .6rem; color: var(--muted); font-size: .85rem; font-weight: 600; }
 .field-select select { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 4px; min-height: 36px; padding: .32rem .45rem; max-width: 100%; }
+#route-field { display: grid; gap: .3rem; margin-top: .8rem; }
+#summon-route { width: 100%; min-width: 0; }
+.materials { min-width: 0; }
 .craft-list { margin: .8rem 0 0; padding-left: 1.75rem; }
 .craft-list li { border-top: 1px solid var(--soft-line); padding: .55rem 0 .45rem .2rem; }
 .craft-list li::marker { color: var(--rust); font: 650 .8rem var(--mono); }

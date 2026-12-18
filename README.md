@@ -14,6 +14,14 @@ The local storage key `linggango.puppeteer.6.6.9.defeated-bosses.v1` holds the o
 
 Each boss entry ranks accessory crafts for a solo Puppeteer. The selector switches between that act’s picks and the cumulative shortlist, including starting gear. Rankings favor extra attackers, survivability and practical crafting cost. Some entries depend on named side hunts or other components in addition to the boss milestone.
 
+Eight tokens have a summon route picker. The Boss Soul route shows the eligible fights. Choosing a machine, ritual or the Strange Coin’s Inferium alternative shows that route’s quantities and acquisition tips. Each boss remembers its own selection in this browser. Iron Colossus, the Calamities and Nyxaris show their single material list directly.
+
+## Planned after the route picker
+
+- A “Before the next boss” card with the next summon, preparation and relevant unlocks.
+- Gear tracking that distinguishes an unlocked upgrade from one you can craft or have already made.
+- Followed mods so you can highlight the unlocks you care about.
+
 ## Content references
 
 The journal targets [Linggango 6.6.9](https://www.curseforge.com/minecraft/modpacks/linggango/files/10085608) for Minecraft 1.20.1 on Forge. Paths below are relative to the instance’s Minecraft directory.
@@ -39,3 +47,5 @@ Additional encounter references include the [pack boss locations](https://wiki.v
 ## Editing and testing
 
 Update boss entries in `bosses.js` and keep their IDs stable for saved progress. Class handbook content lives in `guide-data.js`. The priority order in `accessories.js` applies to both accessory views. Edit `mod-guides.js` to update both a mod page and the matching boss dropdowns. Run `node --test tests/*.test.cjs` to check the guide data, order, undo and migration.
+
+`summon-routes.js` holds the 39 integration recipes, their material sources, and the Strange Coin’s Inferium substitution. Keep route IDs stable within each boss for saved selections.

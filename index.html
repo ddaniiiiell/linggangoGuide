@@ -9,6 +9,7 @@
   <script src="theme.js"></script>
   <script defer src="guide-data.js"></script>
   <script defer src="bosses.js"></script>
+  <script defer src="summon-routes.js"></script>
   <script defer src="accessories.js"></script>
   <script defer src="mod-guides.js"></script>
   <script defer src="progress.js"></script>
@@ -47,6 +48,9 @@
         <h1 id="entry-name" tabindex="-1"></h1><p id="entry-subtitle"></p></div></header>
       <div class="entry-layout">
         <section class="entry-card materials"><p class="eyebrow">Summoning materials</p><h2 id="summon-name"></h2>
+          <label id="route-field" class="field-select" hidden>Summon route
+            <select id="summon-route" aria-controls="summon-note materials soul-comparison"></select>
+          </label>
           <p id="summon-note"></p><dl id="materials"></dl>
           <details id="soul-comparison" class="comparison" hidden>
             <summary>Compare eligible soul bosses</summary>

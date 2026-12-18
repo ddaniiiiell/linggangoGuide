@@ -26,7 +26,7 @@ const bosses = [
     materials: [
       ["4 gold ingots", "Smelt raw gold from Overworld gold ore. A badlands biome has extra deposits."],
       ["1 Colossal Iron Ingot", "Open the Iron Colossus Treasure Bag."],
-      ["1 Inferium Ingot or 1 Boss Soul", "For the fight-free option, mine Prosperity and Inferium ore for the ingot. For a soul, use Fossil Bait to call Swampjaw and take your Parrot."],
+      ["1 Boss Soul", "Use Fossil Bait to call Swampjaw and take your Parrot."],
     ],
     souls: {
       baseline: "All four have 12 base armor. With a Parrot, Swampjaw is the most forgiving fight. Use an Inferium Ingot if you’d prefer to skip it.",
