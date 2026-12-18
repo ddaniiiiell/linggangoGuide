@@ -197,7 +197,7 @@ const bosses = [
     unlock: "Magma Whip triggers an explosion on a minion hit. Hemorrhage turns sustained minion hits into healing.",
     staffAdvice: "Add the Imp Staff for hard-hitting fire support. Keep the Shulkling for mobile targets and the Mite for sustained melee.",
     staffs: [
-      ["Imp Staff vs. Shulkling Staff", "The Imp has 34 base damage every 30–50 ticks against the Shulkling’s 21.6 every 36. Favor the Imp when its shots connect and the enemy is vulnerable to fire, especially Sanghor."],
+      ["Imp Staff vs. Shulkling Staff", "The Imp has 34 base damage every 30–50 ticks against the Shulkling’s 21.6 every 36. Its shots deal a minion hit, then try to ignite the target. Favor it when its shots land consistently."],
     ],
     gear: [
       ["Shulkling Staff", "homing shots can follow Vaedric after a teleport. The Sculk Mite loses attacks while it chases."],
@@ -208,14 +208,15 @@ const bosses = [
   {
     id: "calamities", name: "The Calamities", tier: "Calamitous", act: "VIII", icon: "orbits",
     summon: "Sigil of Calamity",
-    sourceNote: "The Bringer of Doom’s treasure bag supplies the Sigil. Gather these materials for its Key of Doom. Neither step needs a Boss Soul.",
+    prerequisite: "Key of Doom",
+    sourceNote: "Use the Key of Doom to summon the Bringer of Doom. Its treasure bag guarantees one Sigil of Calamity.",
     materials: [
       ["1 redstone block", "Mine redstone ore for nine dust, or collect a ready-made block."],
       ["1 Voiderite Ingot", "Open Vaedric’s Treasure Bag."],
       ["1 iron nugget", "Break down an iron ingot from smelted raw iron."],
     ],
     unlock: "The Calamitous Core from the treasure bag opens the route to Sanghor and his Stardust Dragon Staff tier. The bag has a 25% chance to contain cores.",
-    staffAdvice: "This act opens no new Summonity staff. Bring your Imp to Sanghor for its fire attacks and keep a support summon if you need healing.",
+    staffAdvice: "Keep the Imp for ranged hits against Sanghor. Its shots can deal direct damage even when the target cannot burn.",
     gear: [
       ["Magma Whip", "trigger splash damage with minion hits when the three bosses cluster."],
       ["Hemorrhage", "switch to this whip for sustain when your minions can keep attacking."],
@@ -247,8 +248,8 @@ const bosses = [
     ],
     gear: [
       ["Magma Whip", "its mark gives your minions an explosive follow-up against Sanghor’s summons."],
-      ["Imp Staff", "bring fire support against a boss with a Fire weakness."],
-      ["Fairy Staff", "regeneration and speed help you steer clear of the rooting Blood Orbs."],
+      ["Imp Staff", "keep firing from outside Sanghor’s swing range. Count on the direct hits. Sanghor is immune to burning."],
+      ["Fairy Staff", "use its speed to dodge Blood Orbs. Bring instant healing for phase two, when Hemorrhage strips regeneration."],
     ],
   },
   {

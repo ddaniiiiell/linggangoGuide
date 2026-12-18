@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f4ec">
   <title>Boss journal · Linggango Field Guide</title>
-  <link rel="stylesheet" href="style.css?v=accessory-journal-2">
+  <link rel="stylesheet" href="style.css?v=journal-4">
   <script src="theme.js"></script>
-  <script defer src="guide-data.js"></script>
-  <script defer src="bosses.js"></script>
-  <script defer src="summon-routes.js"></script>
-  <script defer src="accessories.js"></script>
-  <script defer src="gear-plans.js"></script>
+  <script defer src="guide-data.js?v=2"></script>
+  <script defer src="bosses.js?v=2"></script>
+  <script defer src="summon-routes.js?v=2"></script>
+  <script defer src="accessories.js?v=2"></script>
+  <script defer src="gear-plans.js?v=2"></script>
   <script defer src="gear-tracker.js?v=accessory-journal-3"></script>
-  <script defer src="mod-guides.js"></script>
+  <script defer src="mod-guides.js?v=2"></script>
   <script defer src="progress.js"></script>
-  <script defer src="app.js?v=accessory-journal-3"></script>
+  <script defer src="app.js?v=journal-4"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to guide</a>
@@ -45,7 +45,7 @@
         <div id="prep-body">
           <div class="prep-columns">
             <section><h3>Summon</h3><strong id="prep-summon"></strong><p id="prep-route"></p>
-              <details class="prep-materials"><summary>Materials to gather</summary><p id="prep-route-note"></p><dl id="prep-materials"></dl></details>
+              <details class="prep-materials"><summary id="prep-materials-label">Materials to gather</summary><p id="prep-route-note"></p><dl id="prep-materials"></dl></details>
             </section>
             <section><h3>Gear to bring <span id="prep-owned"></span></h3><div id="prep-gear"></div></section>
           </div>
@@ -64,14 +64,14 @@
           </details>
         </section>
       </section>
-      <div class="journal-heading"><div><p class="eyebrow russet">The Path</p><h2 id="journey-title">Boss encounters</h2></div>
+      <div class="journal-heading"><div><p class="eyebrow russet">The Path</p><h2 id="journey-title" tabindex="-1">Boss encounters</h2></div>
         <div class="journal-progress"><span id="boss-count">0 of 11 defeated</span><progress id="boss-progress" value="0" max="11" aria-labelledby="boss-count"></progress></div>
       </div>
       <p class="journal-tip">Check off bosses in act order. Uncheck your latest victory to undo it.</p>
       <div id="boss-grid"></div>
     </section>
     <article id="boss-view" class="entry" aria-labelledby="entry-name" hidden>
-      <a href="#journey" class="back-link">← All bosses</a>
+      <a href="#boss-grid" class="back-link">← All bosses</a>
       <header class="entry-head"><div id="entry-stamp"></div><div><p id="entry-act" class="eyebrow russet"></p>
         <h1 id="entry-name" tabindex="-1"></h1><p id="entry-subtitle"></p></div></header>
       <div class="boss-sections" role="navigation" aria-label="Sections of this boss entry">
@@ -80,7 +80,7 @@
       </div>
       <div id="boss-guide-panel">
         <div class="entry-layout">
-          <section class="entry-card materials"><p class="eyebrow">Summoning materials</p><h2 id="summon-name"></h2>
+          <section class="entry-card materials"><p class="eyebrow" id="materials-label">Summoning materials</p><h2 id="summon-name"></h2>
             <label id="route-field" class="field-select" hidden>Summon route
               <select id="summon-route" aria-controls="summon-note materials soul-comparison"></select>
             </label>

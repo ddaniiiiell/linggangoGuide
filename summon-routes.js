@@ -45,7 +45,7 @@ const routeSupplies = {
   pink_slime_ingot: ["Pink Slime Ingot", "Use the Dissolution Chamber with Pink Slime fluid from a Mob Slaughter Factory, iron and gold."],
   precision_mechanism: ["Precision Mechanism", "Use Create’s sequenced assembly line starting with a Golden Sheet."],
   prudentium_block: ["Prudentium Block", "Refine Inferium into Prudentium Essence and compress nine essence into a block."],
-  prudentium_ingot: ["Prudentium Ingot", "Refine Inferium into Prudentium Essence and use it to upgrade a Prosperity Ingot."],
+  prudentium_ingot: ["Prudentium Ingot", "A Goblin Lord Gilded Plate and four Inferium Essence yield four Prudentium Essence for upgrading a Prosperity Ingot."],
   raw_gold: ["Raw Gold", "Mine Overworld gold ore with an iron pickaxe or better. Keep it unsmelted."],
   redstone: ["Redstone Dust", "Mine redstone ore deep in the Overworld."],
   shard_of_compressed_mana: ["Shard of Compressed Mana", "Upgrade a Fading Shard with the pack’s mana-line recipe. JEI lists both magic and tech routes."],
@@ -110,7 +110,7 @@ const alternateSummons = {
     route("immersiveengineering:alloy", {colossal_iron_ingot: 1, ingot_steel: 4}),
   ],
   "arion": [
-    route("create:mixing", {raw_gold: 1, emerald: 4, electric_motor: 1}, "Heat the mixing basin with a fueled Blaze Burner."),
+    route("create:mixing", {raw_gold: 1, emerald: 4, electric_motor: 1}, "Fuel a Blaze Burner under the basin. Before the Nether opens, you can make the burner with an empty burner, three magma blocks and a coal block. Look underwater for magma."),
     route("goety:ritual", {emerald: 4, cursed_cage: 1, raw_gold: 1}, "Magic ritual. Supply 5 Soul Energy per second for 30 seconds."),
     route("mysticalagriculture:infusion", {emerald: 4, prudentium_ingot: 1, raw_gold: 1}),
     route("naturesaura:tree_ritual", {raw_gold: 1, emerald: 4, gold_leaf: 2, oak_sapling: 1}),

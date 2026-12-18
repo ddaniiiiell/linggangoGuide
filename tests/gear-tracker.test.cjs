@@ -28,6 +28,20 @@ test("all pre-fight gear and ranked accessories have reachable recipes or a hunt
   }
 });
 
+test("an upgrade never opens before the gear used to craft it", () => {
+  const gear = journal();
+  const byName = new Map([...gear.plans.values()].map(plan => [plan.name.toLowerCase(), plan]));
+  for (const plan of byName.values()) {
+    for (const need of plan.needs) {
+      const ingredientName = /^\d+ × (.+)$/.exec(need)?.[1];
+      const ingredient = ingredientName && byName.get(ingredientName.toLowerCase());
+      if (ingredient) {
+        assert.ok(ingredient.required <= plan.required, plan.name + " requires " + ingredient.name);
+      }
+    }
+  }
+});
+
 test("recipe checks, readiness and ownership survive reload and unlock rollback", () => {
   const store = new Map();
   const gear = journal(store);

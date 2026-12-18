@@ -5,8 +5,8 @@
 const gearPlans = [
 
   // Starting equipment
-  { id: "summonity:slime_staff", name: "Slime Staff", after: null, needs: ["2 × Slimeball", "3 × Stick"] },
-  { id: "summonity:leather_whip", name: "Leather Whip", after: null, needs: ["2 × Animal Leather", "1 × Iron Ingot"] },
+  { id: "summonity:slime_staff", name: "Slime Staff", after: null, startingKit: true, needs: ["2 × Slimeball", "3 × Stick"] },
+  { id: "summonity:leather_whip", name: "Leather Whip", after: null, startingKit: true, needs: ["2 × Animal Leather", "1 × Iron Ingot"] },
   { id: "minecraft:leather_armor_set", name: "Leather armor", after: null, needs: ["24 × Animal Leather"] },
 
   // After Iron Colossus

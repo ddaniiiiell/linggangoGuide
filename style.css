@@ -248,6 +248,10 @@ h1[tabindex="-1"]:focus { outline: none; }
 .gear-check:has(input[data-field="owned"]) { font-weight: 650; }
 .gear-check + .gear-check:has(input[data-field="owned"]) { border-top: 1px solid var(--soft-line); margin-top: .3rem; padding-top: .3rem; }
 @media (max-width: 880px) {
+  .mast-inner { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 3px 12px; min-height: auto; padding-top: 13px; }
+  #theme-select { grid-area: 1 / 2; justify-self: end; align-self: center; }
+  .edition { display: none; }
+  nav { grid-area: 2 / 1 / 3 / -1; margin-left: 0; gap: clamp(10px, 4vw, 22px); min-height: 44px; }
   .craft-list { grid-template-columns: 1fr; }
   #boss-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .hero { min-height: 260px; }
@@ -263,11 +267,7 @@ h1[tabindex="-1"]:focus { outline: none; }
   .gear-check { min-height: 40px; }
   .accessory-check, .untrack-accessory { min-height: 44px; }
   .frame { width: 92%; }
-  .mast-inner { display: grid; grid-template-columns: 1fr auto; gap: 3px 0; min-height: auto; padding-top: 13px; }
-  #theme-select { grid-area: 1 / 2; justify-self: end; align-self: center; }
   .brand { font-size: 1.32rem; }.brand i { font-size: 1rem; }
-  .edition { display: none; }
-  nav { grid-area: 2 / 1 / 3 / -1; margin-left: 0; gap: clamp(10px, 4vw, 22px); min-height: 44px; }
   .hero { min-height: 235px; margin-top: 15px; padding: 20px 18px; background-position: 63% center; }
   .hero::before { background: linear-gradient(90deg, #122b24f7, #122b24c9 42%, #122b2438); }
   .hero-copy { max-width: 87%; }
@@ -287,4 +287,7 @@ h1[tabindex="-1"]:focus { outline: none; }
   .entry-head { gap: .8rem; }
   .entry-actions { flex-wrap: wrap; gap: 6px; }
   .scout-links { width: 100%; justify-content: space-between; }
+}
+@media (max-width: 400px) {
+  .brand i { display: block; }
 }

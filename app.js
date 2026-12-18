@@ -103,7 +103,9 @@ function gearTracker(name, { title, tip = "", stage = "" } = {}) {
   if (plan.hunt) body.append(element("p", "gear-tip", plan.hunt));
   if (plan.after) body.append(element("p", "gear-gate", "Opens after " + bosses[plan.required - 1].name + "."));
   if (plan.needs.length) {
-    body.append(element("p", "gear-instruction", "Check the supplies you have for this craft."));
+    body.append(element("p", "gear-instruction", plan.startingKit
+      ? "Your Puppeteer starts with this item. Mark it owned if you have it. These supplies are for a replacement."
+      : "Check the supplies you have for this craft."));
     for (const need of plan.needs) body.append(gearCheck(need, need));
   }
   body.append(gearCheck("owned", plan.hunt ? "Obtained" : "Crafted or already owned"));
@@ -144,10 +146,11 @@ function refreshGearChecks() {
 function renderPrepRoute(boss) {
   const route = chosenRoute(boss);
   byId("prep-summon").textContent = boss.summon;
-  byId("prep-route").textContent = route.id === "standard" ? "" : route.label;
-  byId("prep-route").hidden = route.id === "standard";
+  byId("prep-route").textContent = boss.prerequisite ? route.note : route.label;
+  byId("prep-route").hidden = !boss.prerequisite && route.id === "standard";
+  byId("prep-materials-label").textContent = boss.prerequisite ? "Materials for the " + boss.prerequisite : "Materials to gather";
   byId("prep-route-note").textContent = route.note;
-  byId("prep-route-note").hidden = !route.note;
+  byId("prep-route-note").hidden = !route.note || Boolean(boss.prerequisite);
   fillDescriptions(byId("prep-materials"), route.materials);
 }
 
@@ -256,11 +259,18 @@ function renderNextBoss() {
   link.href = boss ? bossUrl(boss) : "#boss-grid";
   link.textContent = boss ? "Open boss guide →" : "Review defeated bosses ↓";
   refreshAccessorySelections();
-  if (!boss) return;
-  if (body.dataset.boss !== boss.id) body.querySelector(".prep-materials").open = false;
-  body.dataset.boss = boss.id;
+  if (!boss) {
+    delete body.dataset.boss;
+    return;
+  }
+  if (body.dataset.boss !== boss.id) {
+    body.dataset.boss = boss.id;
+    body.querySelector(".prep-materials").open = false;
+    byId("prep-gear").replaceChildren(...boss.gear.map(([name, tip]) => gearTracker(name, { title: name, tip })));
+  } else {
+    byId("prep-gear").querySelectorAll(".gear-tracker").forEach(updateGearTracker);
+  }
   renderPrepRoute(boss);
-  byId("prep-gear").replaceChildren(...boss.gear.map(([name, tip]) => gearTracker(name, { title: name, tip })));
   byId("prep-unlock").textContent = boss.unlock;
   updatePrepCount();
 }
@@ -414,7 +424,7 @@ function renderProgress() {
   });
   if (!byId("mods-view").hidden) renderModPages();
   if (!selectedBoss) return;
-  if (byId("accessory-scope").value === "past") renderAccessories();
+  if (!byId("boss-accessories-panel").hidden && byId("accessory-scope").value === "past") renderAccessories();
   refreshGearChecks();
   const index = ids.indexOf(selectedBoss.id);
   const ruleLabel = byId("mod-rules").value === "classic" ? "Classic Locks" : "Standard rules";
@@ -467,8 +477,23 @@ function showSummonPicker(boss) {
   renderSummonRoute(boss, chosenRoute(boss, routes));
 }
 
-function showBoss(boss, accessoryView) {
+function showBoss(boss, accessoryView, sameBoss) {
   const index = ids.indexOf(boss.id);
+  const previous = bosses[index - 1];
+  const next = bosses[index + 1];
+  const section = accessoryView ? "/accessories" : "";
+  const back = byId("prev-boss");
+  back.hidden = !previous;
+  back.textContent = previous ? "← Previous · " + previous.name : "";
+  back.href = previous ? bossUrl(previous) + section : "#boss-grid";
+  byId("next-boss").textContent = next ? "Scout " + next.name + " →" : "Back to all bosses →";
+  byId("next-boss").href = next ? bossUrl(next) + section : "#boss-grid";
+  byId("boss-guide-link").setAttribute("aria-current", accessoryView ? "false" : "page");
+  byId("boss-accessories-link").setAttribute("aria-current", accessoryView ? "page" : "false");
+  byId("boss-guide-panel").hidden = accessoryView;
+  byId("boss-accessories-panel").hidden = !accessoryView;
+  if (sameBoss) return;
+
   byId("entry-stamp").replaceChildren(stamp(boss));
   byId("entry-act").textContent = "Act " + boss.act + " · " + boss.tier;
   byId("entry-name").textContent = boss.name;
@@ -477,12 +502,9 @@ function showBoss(boss, accessoryView) {
   const url = bossUrl(boss);
   byId("boss-guide-link").href = url;
   byId("boss-accessories-link").href = url + "/accessories";
-  byId("boss-guide-link").setAttribute("aria-current", accessoryView ? "false" : "page");
-  byId("boss-accessories-link").setAttribute("aria-current", accessoryView ? "page" : "false");
-  if (!accessoryView || byId("boss-accessories-panel").hidden) byId("accessory-scope").value = "act";
-  byId("boss-guide-panel").hidden = accessoryView;
-  byId("boss-accessories-panel").hidden = !accessoryView;
-  byId("summon-name").textContent = boss.summon;
+  byId("accessory-scope").value = "act";
+  byId("materials-label").textContent = boss.prerequisite ? "First summon" : "Summoning materials";
+  byId("summon-name").textContent = boss.prerequisite || boss.summon;
   showSummonPicker(boss);
   byId("unlocks").textContent = boss.unlock;
   byId("staff-verdict").textContent = boss.staffAdvice;
@@ -503,21 +525,14 @@ function showBoss(boss, accessoryView) {
   byId("upgrade-trackers").replaceChildren(...upgrades.map(({ name }) => gearTracker(name, { title: name })));
   renderAccessories();
   renderBossMods(boss);
-  const next = bosses[index + 1];
-  const previous = bosses[index - 1];
-  const back = byId("prev-boss");
-  back.hidden = !previous;
-  back.textContent = previous ? "← Previous · " + previous.name : "";
-  const section = accessoryView ? "/accessories" : "";
-  back.href = previous ? bossUrl(previous) + section : "#journey";
-  byId("next-boss").textContent = next ? "Scout " + next.name + " →" : "Back to all bosses →";
-  byId("next-boss").href = next ? bossUrl(next) + section : "#journey";
 }
 
 function showPage(moveFocus = false) {
   const handbook = location.hash === "#handbook";
   const bossRoute = /^#boss\/([\w-]+)(\/accessories)?$/.exec(location.hash);
+  const previousBoss = selectedBoss;
   selectedBoss = bosses.find(boss => boss.id === bossRoute?.[1]);
+  const sameBoss = Boolean(selectedBoss && selectedBoss === previousBoss);
   const accessoryView = Boolean(selectedBoss && bossRoute[2]);
   selectedMod = modGuides.find(mod => location.hash === "#mod/" + mod.id);
   const mods = Boolean(selectedMod) || location.hash === "#mods";
@@ -530,12 +545,18 @@ function showPage(moveFocus = false) {
   byId("nav-mods").setAttribute("aria-current", mods ? "page" : "false");
   byId("nav-journey").setAttribute("aria-current", overview || selectedBoss ? "page" : "false");
   byId("nav-handbook").setAttribute("aria-current", handbook ? "page" : "false");
-  if (selectedBoss) showBoss(selectedBoss, accessoryView);
+  if (selectedBoss) showBoss(selectedBoss, accessoryView, sameBoss);
   document.title = (selectedBoss?.name || selectedMod?.name || (mods ? "Mod guides" : handbook ? "Class handbook" : "Boss journal"))
     + (accessoryView ? " · Accessories" : "") + " · Linggango Field Guide";
   byId("notice").textContent = storageAvailable ? "" : "Progress is available for this visit only.";
   renderProgress();
-  if (moveFocus && location.hash !== "#boss-grid") {
+  if (location.hash === "#boss-grid") {
+    const heading = byId("journey-title");
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView();
+  } else if (moveFocus && sameBoss) {
+    byId(accessoryView ? "boss-accessories-link" : "boss-guide-link").focus();
+  } else if (moveFocus) {
     const heading = byId(selectedBoss ? "entry-name" : mods ? "mods-title" : handbook ? "handbook-title" : "hero-title");
     heading.focus({ preventScroll: true });
     window.scrollTo(0, 0);
