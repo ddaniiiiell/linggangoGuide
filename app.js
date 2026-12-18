@@ -88,7 +88,7 @@ function gearCheck(field, label) {
   return row;
 }
 
-function gearTracker(name, { title, tip = "", stage = "" } = {}) {
+function gearTracker(name, { title, tip = "", stage = "", linkHunt = true } = {}) {
   const plan = gearJournal.plans.get(name);
   const details = element("details", "gear-tracker");
   details.dataset.gear = name;
@@ -99,8 +99,11 @@ function gearTracker(name, { title, tip = "", stage = "" } = {}) {
   const body = element("div", "gear-checks");
   body.setAttribute("role", "group");
   body.setAttribute("aria-label", name);
+  if (stage && plan.accessory) body.append(slotPeersNote(name));
   if (tip) body.append(element("p", "gear-tip", tip[0].toUpperCase() + tip.slice(1)));
   if (plan.hunt) body.append(element("p", "gear-tip", plan.hunt));
+  const hunt = linkHunt && optionalHunts.find(entry => entry.rewards.includes(name));
+  if (hunt) body.append(guideLink("Hunt guide · " + hunt.name + " →", "#hunt/" + hunt.id));
   if (plan.after) body.append(element("p", "gear-gate", "Opens after " + bosses[plan.required - 1].name + "."));
   if (plan.needs.length) {
     body.append(element("p", "gear-instruction", plan.startingKit
@@ -167,7 +170,7 @@ function accessoryCheck(name, text, stage = "") {
   input.checked = gearJournal.has(gearJournal.plans.get(name), "tracked");
   input.addEventListener("change", () => setAccessoryTracking(name, input.checked));
   const caption = element("span", "", text);
-  if (stage) caption.append(element("small", "tracked-stage", stage));
+  if (stage) caption.append(element("small", "tracked-stage", stage), slotPeersNote(name));
   label.append(input, caption);
   return label;
 }
@@ -185,7 +188,7 @@ function renderAccessoryChoices() {
   const focused = document.activeElement?.dataset.trackAccessory;
   const restoreFocus = choices.contains(document.activeElement);
   choices.replaceChildren(...rows.map(([after, name]) => accessoryCheck(name, name,
-    stage === "unfinished" ? "After " + bosses[ids.indexOf(after)].name : "")));
+    [stage === "unfinished" ? "After " + bosses[ids.indexOf(after)].name : "", accessorySlotLabel(gearJournal.plans.get(name))].filter(Boolean).join(" · "))));
   if (!rows.length) choices.append(element("p", "field-note", "No unfinished crafts from defeated bosses."));
   if (restoreFocus) ([...choices.querySelectorAll("input")].find(input => input.dataset.trackAccessory === focused) || byId("accessory-stage")).focus();
 }
@@ -219,7 +222,7 @@ function renderTrackedAccessories() {
       remove.type = "button";
       remove.setAttribute("aria-label", "Remove " + name + " from prep card");
       remove.addEventListener("click", () => setAccessoryTracking(name, false));
-      row.append(gearTracker(name, { title: name, tip, stage }), remove);
+      row.append(gearTracker(name, { title: name, tip, stage: stage + " · " + accessorySlotLabel(gearJournal.plans.get(name)) }), remove);
     }
     if (list.children[index] !== row) list.insertBefore(row, list.children[index] || null);
   }
@@ -238,7 +241,72 @@ function refreshAccessorySelections() {
     renderAccessoryChoices();
     renderTrackedAccessories();
     renderSharedMaterials();
+    renderSlotFit(byId("prep-slot-fit"));
   }
+  if (selectedBoss && !byId("boss-accessories-panel").hidden) renderSlotFit(byId("boss-slot-fit"));
+  updateSlotPeers();
+}
+
+function slotPeersNote(name) {
+  const note = element("small", "slot-peers");
+  note.dataset.slotPeers = name;
+  note.hidden = true;
+  return note;
+}
+
+function updateSlotPeers() {
+  const tracked = trackedAccessoryPlans().filter(plan => !alternatePlacements[plan.id]);
+  for (const note of document.querySelectorAll("[data-slot-peers]")) {
+    const plan = gearJournal.plans.get(note.dataset.slotPeers);
+    const peers = tracked.filter(other => other.slot === plan.slot && other !== plan);
+    note.hidden = !peers.length;
+    if (peers.length) {
+      const exclusivePeer = plan.exclusive && peers.find(other => other.exclusive === plan.exclusive);
+      if (exclusivePeer) {
+        note.textContent = "Choose one " + plan.exclusive + " · " + exclusivePeer.name + " is also tracked.";
+        continue;
+      }
+      const names = peers.slice(0, 2).map(other => other.name).join(", ");
+      const more = peers.length > 2 ? " and " + (peers.length - 2) + " more" : "";
+      note.textContent = "Also tracked for " + accessorySlots[plan.slot].label + " · " + names + more;
+    }
+  }
+}
+
+function trackedAccessoryPlans() {
+  return accessoryCrafts.map(([, name]) => gearJournal.plans.get(name)).filter(plan => gearJournal.has(plan, "tracked"));
+}
+
+function renderSlotFit(panel) {
+  const tracked = trackedAccessoryPlans();
+  panel.hidden = !tracked.length;
+  if (panel.hidden) return;
+  const { rows, alternatives, conflicts, overflow, swaps } = compareAccessorySlots(tracked);
+  const status = swaps ? "Swap " + swaps + (swaps === 1 ? " pick" : " picks") :
+    overflow ? "Use the shared Curio slot" : "Fits in base slots";
+  panel.querySelector("summary").textContent = "Slot check · " + status;
+  const list = element("dl");
+  for (const [family, names] of conflicts) {
+    const group = element("div", "slot-overflow");
+    group.append(element("dt", "", "Choose one " + family), element("dd", "", names.join(" or ")));
+    list.append(group);
+  }
+  for (const { label, names, spaces, count, overflow: extra } of rows) {
+    const group = element("div", extra ? "slot-overflow" : "");
+    const usage = spaces + " / " + count + (extra ? " · " + extra + " over" : "");
+    group.append(element("dt", "", label + " · " + usage), element("dd", "", names.join(", ")));
+    list.append(group);
+  }
+  for (const { name, placement } of alternatives) {
+    const group = element("div");
+    group.append(element("dt", "", placement === "hotbar" ? "Hotbar" : "Bound illager"), element("dd", "", name));
+    list.append(group);
+  }
+  const explanation = overflow ? "One item from any overfilled group can use the shared Curio slot." :
+    "The shared Curio slot is free for one more wearable.";
+  panel.querySelector(":scope > div").replaceChildren(element("p", "field-note",
+    "Counts one of each tracked pick, including future and hidden owned gear. Assumes the pack’s base slots are free."), list,
+    element("p", "field-note", explanation));
 }
 
 function setAccessoryTracking(name, checked) {
@@ -300,6 +368,7 @@ function renderAccessories() {
     toggle.classList.add("track-toggle");
     head.append(title, toggle);
     item.append(head);
+    item.append(element("small", "craft-slot", accessorySlotLabel(gearJournal.plans.get(name))), slotPeersNote(name));
     if (scope !== "act") item.append(element("small", "craft-stage", after ? "After " + bosses[ids.indexOf(after)].name : "Starting gear"));
     const checklist = gearTracker(name, { title: "Crafting checklist" });
     checklist.open = open.has(name);
@@ -307,6 +376,7 @@ function renderAccessories() {
     return item;
   }));
   byId("craft-empty").hidden = rows.length > 0;
+  updateSlotPeers();
   if (restoreFocus) {
     const row = [...list.children].find(item => item.dataset.accessory === focusedItem);
     const inputs = row ? [...row.querySelectorAll("input")] : [];
@@ -440,7 +510,9 @@ function renderProgress() {
     check.disabled = index > count || index < count - 1;
   });
   if (!byId("mods-view").hidden) renderModPages();
+  if (!byId("hunts-view").hidden) refreshGearChecks();
   if (!selectedBoss) return;
+  if (!byId("boss-accessories-panel").hidden) renderSlotFit(byId("boss-slot-fit"));
   if (!byId("boss-accessories-panel").hidden && byId("accessory-scope").value === "past") renderAccessories();
   refreshGearChecks();
   const index = ids.indexOf(selectedBoss.id);
@@ -542,10 +614,52 @@ function showBoss(boss, accessoryView, sameBoss) {
   byId("upgrade-trackers").replaceChildren(...upgrades.map(({ name }) => gearTracker(name, { title: name })));
   renderAccessories();
   renderBossMods(boss);
+  const hunts = optionalHunts.filter(hunt => hunt.scoutAfter === boss.id);
+  byId("boss-hunts").hidden = !hunts.length;
+  byId("boss-hunts").querySelector("div").replaceChildren(...hunts.map(hunt => {
+    const row = element("div");
+    row.append(guideLink(hunt.name + " →", "#hunt/" + hunt.id), element("p", "", hunt.payoff));
+    return row;
+  }));
+}
+
+function showHunts(hunt) {
+  const title = hunt?.name || "Optional hunts";
+  byId("hunts-title").textContent = title;
+  byId("hunts-intro").textContent = hunt ? hunt.payoff : "Choose a side trip for a specific drop. Scout the encounter and track its reward.";
+  byId("hunts-back").hidden = !hunt;
+  const list = byId("hunt-list");
+  list.className = hunt ? "hunt-detail" : "hunt-grid";
+  if (!hunt) {
+    list.replaceChildren(...optionalHunts.map(entry => {
+      const card = element("article", "mod-card");
+      const link = guideLink("", "#hunt/" + entry.id, "mod-open");
+      link.append(element("span", "eyebrow", entry.mod), element("h2", "", entry.name),
+        element("p", "", entry.payoff), element("span", "guide-link", "Scout hunt →"));
+      card.append(link);
+      return card;
+    }));
+    return;
+  }
+  const notes = element("dl", "hunt-notes");
+  fillDescriptions(notes, [["When it’s worth the trip", hunt.when], ["Where to go", hunt.find], ["What to collect", hunt.collect]]);
+  const rewards = element("section", "hunt-rewards");
+  rewards.append(element("h2", "", "Hunt rewards"));
+  for (const name of hunt.rewards) {
+    const plan = gearJournal.plans.get(name);
+    const item = element("div", "hunt-reward");
+    item.append(element("h3", "", name));
+    if (plan.accessory) item.append(element("small", "craft-slot", accessorySlotLabel(plan)), accessoryCheck(name, "Track on prep card"));
+    item.append(gearTracker(name, { linkHunt: false }));
+    rewards.append(item);
+  }
+  list.replaceChildren(notes, rewards);
 }
 
 function showPage(moveFocus = false) {
   const handbook = location.hash === "#handbook";
+  const hunt = optionalHunts.find(entry => location.hash === "#hunt/" + entry.id);
+  const hunts = Boolean(hunt) || location.hash === "#hunts";
   const bossRoute = /^#boss\/([\w-]+)(\/accessories)?$/.exec(location.hash);
   const previousBoss = selectedBoss;
   selectedBoss = bosses.find(boss => boss.id === bossRoute?.[1]);
@@ -553,17 +667,20 @@ function showPage(moveFocus = false) {
   const accessoryView = Boolean(selectedBoss && bossRoute[2]);
   selectedMod = modGuides.find(mod => location.hash === "#mod/" + mod.id);
   const mods = Boolean(selectedMod) || location.hash === "#mods";
-  const overview = !handbook && !selectedBoss && !mods;
+  const overview = !handbook && !selectedBoss && !mods && !hunts;
   byId("journal-hero").hidden = !overview;
   byId("journey-view").hidden = !overview;
   byId("handbook-view").hidden = !handbook;
   byId("boss-view").hidden = !selectedBoss;
   byId("mods-view").hidden = !mods;
+  byId("hunts-view").hidden = !hunts;
+  byId("nav-hunts").setAttribute("aria-current", hunts ? "page" : "false");
   byId("nav-mods").setAttribute("aria-current", mods ? "page" : "false");
   byId("nav-journey").setAttribute("aria-current", overview || selectedBoss ? "page" : "false");
   byId("nav-handbook").setAttribute("aria-current", handbook ? "page" : "false");
   if (selectedBoss) showBoss(selectedBoss, accessoryView, sameBoss);
-  document.title = (selectedBoss?.name || selectedMod?.name || (mods ? "Mod guides" : handbook ? "Class handbook" : "Boss journal"))
+  if (hunts) showHunts(hunt);
+  document.title = (selectedBoss?.name || selectedMod?.name || hunt?.name || (hunts ? "Optional hunts" : mods ? "Mod guides" : handbook ? "Class handbook" : "Boss journal"))
     + (accessoryView ? " · Accessories" : "") + " · Linggango Field Guide";
   byId("notice").textContent = storageAvailable ? "" : "Progress is available for this visit only.";
   renderProgress();
@@ -574,7 +691,7 @@ function showPage(moveFocus = false) {
   } else if (moveFocus && sameBoss) {
     byId(accessoryView ? "boss-accessories-link" : "boss-guide-link").focus();
   } else if (moveFocus) {
-    const heading = byId(selectedBoss ? "entry-name" : mods ? "mods-title" : handbook ? "handbook-title" : "hero-title");
+    const heading = byId(selectedBoss ? "entry-name" : hunts ? "hunts-title" : mods ? "mods-title" : handbook ? "handbook-title" : "hero-title");
     heading.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
@@ -663,6 +780,7 @@ byId("hide-owned").addEventListener("change", event => {
     byId("notice").textContent = "This preference is saved for this visit only.";
   }
   renderTrackedAccessories();
+  updateSlotPeers();
 });
 byId("summon-route").addEventListener("change", event => {
   if (!selectedBoss) return;
@@ -677,6 +795,7 @@ byId("accessory-scope").addEventListener("change", renderAccessories);
 byId("accessory-stage").addEventListener("change", event => {
   accessoryStage = event.target.value;
   renderAccessoryChoices();
+  updateSlotPeers();
 });
 byId("mod-rules").addEventListener("change", () => {
   try { localStorage.setItem(rulesKey, byId("mod-rules").value); }

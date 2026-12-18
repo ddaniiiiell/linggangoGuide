@@ -8,6 +8,10 @@ Open `index.html` in a browser or run `python3 -m http.server 8000 --bind 127.0.
 
 ## Run progress
 
+**Slot check** on the prep card and boss accessory pages compares all tracked picks, including hidden owned items and future crafts. It uses the pack’s functional slot counts, reserves the one general Curio slot across all groups and shows suggested hotbar or servant placements. It assumes the base slots are empty when planning.
+
+Open [Optional hunts](https://ddaniiiiell.github.io/linggangoGuide/#hunts) to find the encounter, drop and payoff for a detour. Reward checklists share the same ownership, tracking and material records as the boss journal. A suggested hunt stage is a scouting recommendation. The reward’s own gear tier controls its checklist.
+
 All eleven entries are readable from the start. The journal cards and individual entries share the same defeat controls. Only the next boss in act order can be marked defeated, and the most recent defeat can be undone. Previous and Scout links let you browse freely. The journal reuses confirmed Iron Colossus and Goblin Lord kills from the original eight-step checklist on the same browser and origin.
 
 The local storage key `linggango.puppeteer.6.6.9.defeated-bosses.v1` holds the ordered array of defeated boss IDs. The [mod guides](https://ddaniiiiell.github.io/linggangoGuide/#mods) use those same IDs to reveal milestones. Undoing a victory closes its milestones. The world-rules selector defaults to Standard and remembers Classic Locks separately from boss progress. Quest Locks is an independent in-game setting. Blocked storage falls back to progress for the current visit.

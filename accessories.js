@@ -32,6 +32,7 @@ const accessoryCrafts = [
   ["arion", "Abyss Crown", "For water servants, the crown keeps them around and halves abyss casting time. Save a Wild Crown for the ritual. Keep the Necro Crown for your undead squad."],
   ["eldorath", "Storm Crown", "The choice for storm servants. It makes them persist and cuts storm casting time in half. Pursue it once you’re using that school regularly."],
   [null, "Copper Battery", "Copper and redstone give +8% summon damage. A cheap offensive craft while you’re short on slots or rare materials."],
+  [null, "Whipping Gloves", "An optional Trial Guardian hunt. Hold the attack button to keep swinging your whip and gain 20% whip attack speed. Worth the detour if you mark targets throughout a fight. You can track the gloves as soon as you find a Trial Spire."],
   ["eldorath", "Conductive Battery", "Upgrade the Copper Battery once Nether Daemonium and electronic scrap give you a Circuit Board. It adds +15% summon damage and can chain hits into nearby enemies."],
   [null, "Ember Locket", "If you find a Fire Charge in a ruined portal chest, this is an early necklace for a fast-hitting squad. Every fourth minion hit ignites for four seconds, and minions deal 10% more damage to burning enemies. Skip it against fire-immune targets."],
   ["goblin-lord", "Nameless Crown", "An optional upgrade for daytime undead fights. It keeps the Necro Crown’s benefits and removes sunlight Weakness. The Goblin Lord clears the item gate. You still need to read the Forbidden Scroll and find two more Forbidden Pieces."],

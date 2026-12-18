@@ -182,6 +182,23 @@ h1[tabindex="-1"]:focus { outline: none; }
 .craft-list p, .mod-card p { margin: .2rem 0; }
 .craft-list > li > p { padding-bottom: .3rem; }
 .craft-stage { color: var(--muted); font-size: .78rem; }
+.craft-slot { display: block; color: var(--green); font-size: .8rem; font-weight: 650; }
+.slot-peers { display: block; color: var(--detail); font-size: .76rem; font-weight: 400; line-height: 1.45; }
+.slot-fit { margin: .75rem 0; border: 1px solid var(--line); border-radius: 5px; background: var(--tint); padding: 0 .85rem; }
+.slot-fit summary { padding: .6rem 0; color: var(--green); font-weight: 650; font-size: .9rem; }
+.slot-fit dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: .5rem 1.25rem; }
+.slot-fit dt, .hunt-notes dt { font-weight: 650; }
+.slot-fit dd, .hunt-notes dd { margin: .15rem 0 0; color: var(--detail); }
+.slot-fit dl, .slot-fit .field-note { margin: .4rem 0 .8rem; font-size: .85rem; }
+.slot-overflow dt { color: var(--rust); }
+.hunt-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,23rem),1fr)); gap: .8rem; }
+.hunt-detail { max-width: 68ch; }
+.hunt-notes { display: grid; gap: 1rem; margin: 1.25rem 0; }
+.hunt-rewards { margin: 1.25rem 0; }
+.hunt-reward { padding: .85rem 1rem; border: 1px solid var(--line); background: var(--paper); border-radius: 6px; margin-top: .65rem; }
+.hunt-reward h3, #boss-hunts p { margin: 0; }
+#boss-hunts { grid-column: 1 / -1; }
+#boss-hunts > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap: .8rem 1.5rem; }
 .guide-link { display: inline-block; margin-top: .65rem; color: var(--green); font-weight: 650; font-size: .85rem; text-underline-offset: 3px; }
 .mod-page { max-width: 1000px; margin-inline: auto; }
 .mod-page .back-link { display: inline-block; margin-bottom: 1.2rem; }

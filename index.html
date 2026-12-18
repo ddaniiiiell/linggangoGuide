@@ -5,25 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f4ec">
   <title>Boss journal · Linggango Field Guide</title>
-  <link rel="stylesheet" href="style.css?v=workshop-2">
+  <link rel="stylesheet" href="style.css?v=hunts-1">
   <script src="theme.js"></script>
   <script defer src="guide-data.js?v=3"></script>
   <script defer src="bosses.js?v=2"></script>
   <script defer src="summon-routes.js?v=2"></script>
-  <script defer src="accessories.js?v=3"></script>
-  <script defer src="gear-plans.js?v=3"></script>
+  <script defer src="accessories.js?v=4"></script>
+  <script defer src="gear-plans.js?v=4"></script>
+  <script defer src="accessory-slots.js"></script>
+  <script defer src="hunts.js"></script>
   <script defer src="gear-tracker.js?v=workshop-1"></script>
-  <script defer src="materials.js?v=2"></script>
+  <script defer src="materials.js?v=3"></script>
   <script defer src="mod-guides.js?v=workshop-3"></script>
   <script defer src="workshop-ui.js?v=workshop-2"></script>
   <script defer src="progress.js"></script>
-  <script defer src="app.js?v=workshop-1"></script>
+  <script defer src="app.js?v=hunts-1"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to guide</a>
   <header class="mast"><div class="frame mast-inner">
     <a class="brand" href="#journey" aria-label="Linggango Field Guide home"><span class="brand-mark" aria-hidden="true">✥</span><span>Linggango <i>Field Guide</i></span></a>
-    <nav aria-label="Guide pages"><a id="nav-journey" href="#journey">Bosses</a><a id="nav-mods" href="#mods">Mod guides</a><a id="nav-handbook" href="#handbook">Class handbook</a></nav>
+    <nav aria-label="Guide pages"><a id="nav-journey" href="#journey">Bosses</a><a id="nav-hunts" href="#hunts">Hunts</a><a id="nav-mods" href="#mods">Mod guides</a><a id="nav-handbook" href="#handbook">Class handbook</a></nav>
     <span class="edition"><b aria-hidden="true"></b>PACK 6.6.9</span>
     <select id="theme-select" aria-label="Color theme" hidden>
       <option value="system">System theme</option>
@@ -58,6 +60,7 @@
             <label class="accessory-check"><input type="checkbox" id="hide-owned" aria-controls="prep-accessory"> Hide owned accessories</label>
           </div>
           <p id="tracked-empty" class="field-note">Choose accessories to keep their crafting checklists here.</p>
+          <details id="prep-slot-fit" class="slot-fit" hidden><summary></summary><div></div></details>
           <div id="prep-accessory"></div>
           <details id="accessory-picker">
             <summary>Choose accessories <span id="unfinished-count"></span></summary>
@@ -121,6 +124,7 @@
             <div id="boss-mods"></div>
             <a class="guide-link" href="#mods">Browse mod progression →</a>
           </section>
+          <section id="boss-hunts" class="entry-card" hidden><h2>Optional hunts</h2><div></div></section>
         </div>
       </div>
       <section id="boss-accessories-panel" aria-labelledby="accessories-title" hidden>
@@ -128,6 +132,7 @@
           <p class="field-note">Ranked for a solo Puppeteer. Track a craft to keep it on your prep card across fights.</p></div>
           <label class="field-select">Show <select id="accessory-scope"><option value="act">This boss’s unlocks</option><option value="past">Unfinished from earlier bosses</option><option value="all">All crafts through this act</option></select></label>
         </header>
+        <details id="boss-slot-fit" class="slot-fit" hidden><summary></summary><div></div></details>
         <ol id="accessory-list" class="craft-list" role="list"></ol>
         <p id="craft-empty" class="field-note" hidden>No unfinished crafts from earlier defeated bosses.</p>
       </section>
@@ -137,6 +142,12 @@
           <a id="next-boss" class="side-link" href="#journey"></a>
         </div></div>
     </article>
+    <section id="hunts-view" class="journal mod-page" aria-labelledby="hunts-title" hidden>
+      <a id="hunts-back" href="#hunts" class="back-link" hidden>← All optional hunts</a>
+      <h1 id="hunts-title" tabindex="-1">Optional hunts</h1>
+      <p id="hunts-intro" class="intro"></p>
+      <div id="hunt-list"></div>
+    </section>
     <section id="mods-view" class="journal mod-page" aria-labelledby="mods-title" hidden>
       <a id="mods-back" href="#mods" class="back-link" hidden>← All mod guides</a>
       <p id="mods-kicker" class="eyebrow russet">The workshop</p>

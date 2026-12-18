@@ -2,6 +2,7 @@
 
 // The first source is a practical place to get the material in this pack.
 const materialSources = [
+  ["Boss hunts", "Trial Guardian in an ocean Trial Spire. Four of Brutality’s Trial Guardian’s Hands also make one Terramity Guardian’s Hand.", ["Guardian’s Hand"]],
   ["Boss hunts", "Iron Colossus treasure bag", ["Colossal Iron Ingot"]],
   ["Boss hunts", "Goblin Lord treasure bag", ["Gilded Plate", "Gilded Nugget"]],
   ["Boss hunts", "Arion treasure bag", ["Arion’s Heart", "Gemwoven Fragment"]],
