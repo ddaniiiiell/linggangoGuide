@@ -1,4 +1,4 @@
-// A valid save is a consecutive prefix of milestone IDs.
+// A valid save is a consecutive prefix of boss IDs.
 class JourneyProgress {
   constructor(ids, saved) {
     this.ids = [...ids];
@@ -26,6 +26,13 @@ class JourneyProgress {
 
   snapshot() {
     return this.ids.slice(0, this.count);
+  }
+
+  static fromOpeningChecklist(ids, saved) {
+    const oldIds = ["puppeteer", "flint-axe", "stone-tools", "iron-remote",
+      "iron-colossus", "colossal-ingot", "strange-coin", "goblin-lord"];
+    const completed = new JourneyProgress(oldIds, saved).snapshot();
+    return new JourneyProgress(ids, completed.filter(id => ids.includes(id)));
   }
 }
 

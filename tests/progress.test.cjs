@@ -2,7 +2,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const JourneyProgress = require("../progress.js");
 
-const ids = ["kit", "remote", "iron-colossus", "coin", "goblin-lord"];
+const bosses = require("../bosses.js");
+const ids = bosses.map(boss => boss.id);
 
 test("neither a locked boss nor an unknown step can be checked", () => {
   const run = new JourneyProgress(ids);
@@ -26,15 +27,35 @@ test("undo cannot leave a dependent step checked", () => {
   const run = new JourneyProgress(ids, ids);
   assert.equal(run.setChecked("iron-colossus", false), false);
   for (const id of [...ids].reverse()) assert.equal(run.setChecked(id, false), true);
-  assert.equal(run.setChecked("goblin-lord", true), false);
+  assert.equal(run.setChecked("nyxaris", true), false);
   assert.deepEqual(run.snapshot(), []);
 });
 
 test("saved progress stops at the first missing or invalid prerequisite", () => {
-  for (const invalid of [null, {}, "coin", ["goblin-lord"]]) {
+  for (const invalid of [null, {}, "coin", ["nyxaris"]]) {
     assert.deepEqual(new JourneyProgress(ids, invalid).snapshot(), []);
   }
-  for (const invalid of ["coin", "kit", "retired-step"]) {
-    assert.deepEqual(new JourneyProgress(ids, ["kit", invalid, "goblin-lord"]).snapshot(), ["kit"]);
+  for (const invalid of ["nyxaris", "iron-colossus", "retired-step"]) {
+    assert.deepEqual(new JourneyProgress(ids, ["iron-colossus", invalid, "nyxaris"]).snapshot(), ["iron-colossus"]);
+  }
+});
+
+test("migrates only confirmed boss defeats from the opening checklist", () => {
+  const opening = ["puppeteer", "flint-axe", "stone-tools", "iron-remote",
+    "iron-colossus", "colossal-ingot", "strange-coin", "goblin-lord"];
+  for (let n = 0; n <= opening.length; n++) {
+    const migrated = JourneyProgress.fromOpeningChecklist(ids, opening.slice(0, n));
+    assert.deepEqual(migrated.snapshot(), ids.slice(0, n === 8 ? 2 : n >= 5 ? 1 : 0));
+  }
+  assert.deepEqual(JourneyProgress.fromOpeningChecklist(ids, ["goblin-lord"]).snapshot(), []);
+});
+
+test("each of the eleven acts has one reachable entry with all three guide sections", () => {
+  assert.equal(ids.length, 11);
+  assert.equal(new Set(ids).size, 11);
+  for (const boss of bosses) {
+    assert.ok(boss.summon && boss.unlock && boss.icon);
+    assert.ok(boss.materials.length && boss.materials.every(([item, source]) => item && source));
+    assert.ok(boss.gear.length >= 2 && boss.gear.every(([item, reason]) => item && reason));
   }
 });
