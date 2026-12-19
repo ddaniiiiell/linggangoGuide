@@ -279,12 +279,23 @@ function trackedAccessoryPlans() {
 
 function renderSlotFit(panel) {
   const tracked = trackedAccessoryPlans();
-  panel.hidden = !tracked.length;
-  if (panel.hidden) return;
+  const selection = tracked.map(plan => plan.id).join("|");
+  if (selection === panel.dataset.selection) return;
+  panel.dataset.selection = selection;
+  const summaryStatus = panel.querySelector("summary span");
+  const body = panel.querySelector(":scope > div");
+  if (!tracked.length) {
+    summaryStatus.textContent = "· 0 tracked";
+    const capacities = element("ul", "slot-capacities");
+    for (const key of Object.keys(accessorySlots)) capacities.append(element("li", "", slotCapacityLabel(key)));
+    capacities.append(element("li", "", "Shared Curio · 1 slot"));
+    body.replaceChildren(element("p", "field-note", "Track an accessory to see which slots it uses and which picks fit together."), capacities);
+    return;
+  }
   const { rows, alternatives, conflicts, overflow, swaps } = compareAccessorySlots(tracked);
   const status = swaps ? "Swap " + swaps + (swaps === 1 ? " pick" : " picks") :
     overflow ? "Use the shared Curio slot" : "Fits in base slots";
-  panel.querySelector("summary").textContent = "Slot check · " + status;
+  summaryStatus.textContent = "· " + status;
   const list = element("dl");
   for (const [family, names] of conflicts) {
     const group = element("div", "slot-overflow");
@@ -304,7 +315,7 @@ function renderSlotFit(panel) {
   }
   const explanation = overflow ? "One item from any overfilled group can use the shared Curio slot." :
     "The shared Curio slot is free for one more wearable.";
-  panel.querySelector(":scope > div").replaceChildren(element("p", "field-note",
+  body.replaceChildren(element("p", "field-note",
     "Counts one of each tracked pick, including future and hidden owned gear. Assumes the pack’s base slots are free."), list,
     element("p", "field-note", explanation));
 }
@@ -684,7 +695,9 @@ function showPage(moveFocus = false) {
     + (accessoryView ? " · Accessories" : "") + " · Linggango Field Guide";
   byId("notice").textContent = storageAvailable ? "" : "Progress is available for this visit only.";
   renderProgress();
-  if (location.hash === "#boss-grid") {
+  if (location.hash === "#slot-check") {
+    openPrepSlotCheck();
+  } else if (location.hash === "#boss-grid") {
     const heading = byId("journey-title");
     heading.focus({ preventScroll: true });
     heading.scrollIntoView();
@@ -697,6 +710,13 @@ function showPage(moveFocus = false) {
   }
 }
 
+function openPrepSlotCheck() {
+  const panel = byId("prep-slot-fit");
+  panel.open = true;
+  panel.querySelector("summary").focus({ preventScroll: true });
+  panel.scrollIntoView({ block: "start" });
+}
+
 restore();
 function loadWorldRules() {
   try { byId("mod-rules").value = localStorage.getItem(rulesKey) === "classic" ? "classic" : "standard"; }
@@ -705,6 +725,19 @@ function loadWorldRules() {
 loadWorldRules();
 buildJournal();
 showPage();
+byId("slot-check-link").addEventListener("click", event => {
+  if (location.hash === "#slot-check" && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    openPrepSlotCheck();
+  }
+});
+byId("choose-slot-picks").addEventListener("click", () => {
+  byId("accessory-picker").open = true;
+  byId("accessory-stage").focus();
+});
+byId("choose-boss-picks").addEventListener("click", () => {
+  (byId("accessory-list").querySelector("input[data-track-accessory]") || byId("accessory-scope")).focus();
+});
 document.querySelector(".skip").addEventListener("click", event => {
   event.preventDefault();
   byId("main").focus();

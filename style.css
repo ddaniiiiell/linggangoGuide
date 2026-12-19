@@ -75,6 +75,7 @@ h1, h2, h3 { font-family: var(--serif); }
 h1 { font-size: clamp(2.65rem, 5.2vw, 4.85rem); letter-spacing: -.055em; line-height: 1.06; font-weight: 500; margin-bottom: .65rem; }
 #hero-description { max-width: 405px; font-size: 1rem; line-height: 1.55; color: #f0eee1; margin-bottom: 1.35rem; }
 .hero-jump { color: #f4ebce; font-size: .9rem; font-weight: 650; text-underline-offset: .22rem; }
+.hero-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
 #next-action { display: inline-flex; align-items: center; justify-content: center; padding: .62rem .94rem; border-radius: 4px; background: var(--green); color: var(--on-green); font: 700 .84rem var(--sans); min-height: 40px; }
 #next-action:hover { text-decoration: underline; }
 
@@ -184,8 +185,10 @@ h1[tabindex="-1"]:focus { outline: none; }
 .craft-stage { color: var(--muted); font-size: .78rem; }
 .craft-slot { display: block; color: var(--green); font-size: .8rem; font-weight: 650; }
 .slot-peers { display: block; color: var(--detail); font-size: .76rem; font-weight: 400; line-height: 1.45; }
-.slot-fit { margin: .75rem 0; border: 1px solid var(--line); border-radius: 5px; background: var(--tint); padding: 0 .85rem; }
+.slot-fit { margin: .75rem 0; scroll-margin-top: .8rem; border: 1px solid var(--line); border-radius: 5px; background: var(--tint); padding: 0 .85rem; }
 .slot-fit summary { padding: .6rem 0; color: var(--green); font-weight: 650; font-size: .9rem; }
+.slot-capacities { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: .2rem .8rem; list-style: none; margin: .5rem 0; padding: 0; color: var(--detail); font-size: .85rem; }
+.slot-choose { min-height: 44px; padding: .35rem 0; border: 0; background: transparent; color: var(--green); font: 650 .85rem var(--sans); text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
 .slot-fit dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: .5rem 1.25rem; }
 .slot-fit dt, .hunt-notes dt { font-weight: 650; }
 .slot-fit dd, .hunt-notes dd { margin: .15rem 0 0; color: var(--detail); }

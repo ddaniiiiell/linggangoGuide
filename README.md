@@ -8,7 +8,7 @@ Open `index.html` in a browser or run `python3 -m http.server 8000 --bind 127.0.
 
 ## Run progress
 
-**Slot check** on the prep card and boss accessory pages compares all tracked picks, including hidden owned items and future crafts. It uses the pack’s functional slot counts, reserves the one general Curio slot across all groups and shows suggested hotbar or servant placements. It assumes the base slots are empty when planning.
+[**Accessory slot check**](https://ddaniiiiell.github.io/linggangoGuide/#slot-check) opens directly from the home page and is also available on each boss’s accessory page. With zero picks it shows the pack’s base slot counts and lets you choose accessories. Once you track a pick, it compares the full selection, including hidden owned items and future crafts. It uses the pack’s functional slot counts, reserves the one general Curio slot across all groups and shows suggested hotbar or servant placements. It assumes the base slots are empty when planning.
 
 Open [Optional hunts](https://ddaniiiiell.github.io/linggangoGuide/#hunts) to find the encounter, drop and payoff for a detour. Reward checklists share the same ownership, tracking and material records as the boss journal. A suggested hunt stage is a scouting recommendation. The reward’s own gear tier controls its checklist.
 
@@ -16,7 +16,7 @@ All eleven entries are readable from the start. The journal cards and individual
 
 The local storage key `linggango.puppeteer.6.6.9.defeated-bosses.v1` holds the ordered array of defeated boss IDs. The [mod guides](https://ddaniiiiell.github.io/linggangoGuide/#mods) use those same IDs to reveal milestones. Undoing a victory closes its milestones. The world-rules selector defaults to Standard and remembers Classic Locks separately from boss progress. Quest Locks is an independent in-game setting. Blocked storage falls back to progress for the current visit.
 
-Each boss entry has a **Track accessories** view beside **Boss guide**, with a shareable link such as [Iron Colossus accessories](https://ddaniiiiell.github.io/linggangoGuide/#boss/iron-colossus/accessories). Choose this boss’s unlocks, unfinished rewards from earlier defeated bosses, or every craft through this act. Rankings favor extra attackers, survivability and practical crafting cost. Some entries also need an optional drop or a trip to another dimension.
+Each boss entry has an **Accessories & slot check** view beside **Boss guide**, with a shareable link such as [Iron Colossus accessories](https://ddaniiiiell.github.io/linggangoGuide/#boss/iron-colossus/accessories). Choose this boss’s unlocks, unfinished rewards from earlier defeated bosses, or every craft through this act. Rankings favor extra attackers, survivability and practical crafting cost. Some entries also need an optional drop or a trip to another dimension.
 
 Eight tokens have a summon route picker. The Boss Soul route shows the eligible fights. Choosing a machine, ritual or the Strange Coin’s Inferium alternative shows that route’s quantities and acquisition tips. Each boss remembers its own selection in this browser. Iron Colossus, the Calamities and Nyxaris show their single material list directly.
 

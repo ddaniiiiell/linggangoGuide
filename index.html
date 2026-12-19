@@ -5,21 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f4ec">
   <title>Boss journal · Linggango Field Guide</title>
-  <link rel="stylesheet" href="style.css?v=hunts-1">
+  <link rel="stylesheet" href="style.css?v=slot-check-2">
   <script src="theme.js"></script>
   <script defer src="guide-data.js?v=3"></script>
   <script defer src="bosses.js?v=2"></script>
   <script defer src="summon-routes.js?v=2"></script>
   <script defer src="accessories.js?v=4"></script>
   <script defer src="gear-plans.js?v=4"></script>
-  <script defer src="accessory-slots.js"></script>
+  <script defer src="accessory-slots.js?v=2"></script>
   <script defer src="hunts.js"></script>
   <script defer src="gear-tracker.js?v=workshop-1"></script>
   <script defer src="materials.js?v=3"></script>
   <script defer src="mod-guides.js?v=workshop-3"></script>
   <script defer src="workshop-ui.js?v=workshop-2"></script>
   <script defer src="progress.js"></script>
-  <script defer src="app.js?v=hunts-1"></script>
+  <script defer src="app.js?v=slot-check-2"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to guide</a>
@@ -38,7 +38,10 @@
       <div class="hero-copy"><p class="eyebrow"><span class="hero-rule"></span>Puppeteer journey</p>
         <h1 id="hero-title" tabindex="-1">The boss journal</h1>
         <p id="hero-description">Track the eleven acts of The Path. Scout each summon and outfit your minions for the next fight.</p>
-        <a class="hero-jump" href="#boss-grid">Jump to boss encounters ↓</a>
+        <div class="hero-links">
+          <a class="hero-jump" href="#boss-grid">Jump to boss encounters ↓</a>
+          <a class="hero-jump" id="slot-check-link" href="#slot-check">Accessory slot check ↓</a>
+        </div>
       </div>
     </section>
     <section id="journey-view" class="journal" aria-labelledby="journey-title">
@@ -55,12 +58,16 @@
           </div>
           <p class="prep-reward"><strong>After victory</strong> <span id="prep-unlock"></span></p>
         </div>
-        <section class="tracked-accessories" aria-labelledby="tracked-heading">
+        <section class="tracked-accessories" id="slot-check" aria-labelledby="tracked-heading">
           <div class="tracked-head"><h3 id="tracked-heading">Tracked accessories</h3>
             <label class="accessory-check"><input type="checkbox" id="hide-owned" aria-controls="prep-accessory"> Hide owned accessories</label>
           </div>
           <p id="tracked-empty" class="field-note">Choose accessories to keep their crafting checklists here.</p>
-          <details id="prep-slot-fit" class="slot-fit" hidden><summary></summary><div></div></details>
+          <details id="prep-slot-fit" class="slot-fit">
+            <summary>Accessory slot check <span>· 0 tracked</span></summary>
+            <div></div>
+            <button type="button" id="choose-slot-picks" class="slot-choose">Choose accessories</button>
+          </details>
           <div id="prep-accessory"></div>
           <details id="accessory-picker">
             <summary>Choose accessories <span id="unfinished-count"></span></summary>
@@ -91,7 +98,7 @@
         <h1 id="entry-name" tabindex="-1"></h1><p id="entry-subtitle"></p></div></header>
       <div class="boss-sections" role="navigation" aria-label="Sections of this boss entry">
         <a id="boss-guide-link" href="#boss/iron-colossus">Boss guide</a>
-        <a id="boss-accessories-link" href="#boss/iron-colossus/accessories">Track accessories</a>
+        <a id="boss-accessories-link" href="#boss/iron-colossus/accessories">Accessories &amp; slot check</a>
       </div>
       <div id="boss-guide-panel">
         <div class="entry-layout">
@@ -132,7 +139,11 @@
           <p class="field-note">Ranked for a solo Puppeteer. Track a craft to keep it on your prep card across fights.</p></div>
           <label class="field-select">Show <select id="accessory-scope"><option value="act">This boss’s unlocks</option><option value="past">Unfinished from earlier bosses</option><option value="all">All crafts through this act</option></select></label>
         </header>
-        <details id="boss-slot-fit" class="slot-fit" hidden><summary></summary><div></div></details>
+        <details id="boss-slot-fit" class="slot-fit">
+          <summary>Accessory slot check <span>· 0 tracked</span></summary>
+          <div></div>
+          <button type="button" id="choose-boss-picks" class="slot-choose">Choose accessories from this list</button>
+        </details>
         <ol id="accessory-list" class="craft-list" role="list"></ol>
         <p id="craft-empty" class="field-note" hidden>No unfinished crafts from earlier defeated bosses.</p>
       </section>

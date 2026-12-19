@@ -19,12 +19,16 @@ const alternatePlacements = {
   "goety:soul_healer": "bound illager",
 };
 
+function slotCapacityLabel(slotKey) {
+  if (slotKey === "cape") return "Back or Body · one slot each";
+  const slot = accessorySlots[slotKey];
+  return slot.label + " · " + slot.count + (slot.count === 1 ? " slot" : " slots");
+}
+
 function accessorySlotLabel(plan) {
-  const slot = accessorySlots[plan.slot];
   const alternative = alternatePlacements[plan.id];
-  if (alternative) return slot.label + " or " + alternative;
-  if (plan.slot === "cape") return "Back or Body · one slot each";
-  const label = slot.label + " · " + slot.count + (slot.count === 1 ? " slot" : " slots");
+  if (alternative) return accessorySlots[plan.slot].label + " or " + alternative;
+  const label = slotCapacityLabel(plan.slot);
   return plan.exclusive ? label + " · one " + plan.exclusive + " at a time" : label;
 }
 
